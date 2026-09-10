@@ -4,13 +4,42 @@
 
 ## 报告
 
-| 机构 | 报告 | 在线阅读 | PDF |
-| --- | --- | --- | --- |
-| Moonshot AI | Kimi K3 | [HTML 分析](https://aceee-1222.github.io/technical-report-notes/Kimi/K3/analysis/kimi-k3-analysis.html) | [PDF 分析](Kimi/K3/analysis/kimi-k3-analysis.pdf) |
-| DeepSeek | DeepSeek-V4 | [HTML 分析](https://aceee-1222.github.io/technical-report-notes/DeepSeek/V4/analysis/deepseek-v4-analysis.html) | [PDF 分析](DeepSeek/V4/analysis/deepseek-v4-analysis.pdf) |
-| DeepSeek | DeepSeek-V4.1-Flash | [HTML 分析](https://aceee-1222.github.io/technical-report-notes/DeepSeek/V4.1/analysis/deepseek-v4.1-analysis.html) | [PDF 分析](DeepSeek/V4.1/analysis/deepseek-v4.1-analysis.pdf) |
-| Huawei | openPangu 2.0 | [HTML 分析](https://aceee-1222.github.io/technical-report-notes/Huawei/openPangu-2.0/analysis/openpangu-2-analysis.html) | [PDF 分析](Huawei/openPangu-2.0/analysis/openpangu-2-analysis.pdf) |
-| Alibaba Cloud / Qwen | Qwen3.8-Flash-Next | [HTML 分析](https://aceee-1222.github.io/technical-report-notes/Qwen/Qwen3.8-Flash-Next/analysis/qwen3.8-flash-next-analysis.html) | [PDF 分析](Qwen/Qwen3.8-Flash-Next/analysis/qwen3.8-flash-next-analysis.pdf) |
+<table>
+  <thead>
+    <tr><th>机构</th><th>报告</th><th>在线阅读</th><th>PDF</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Moonshot AI</td>
+      <td>Kimi K3</td>
+      <td><a href="https://aceee-1222.github.io/technical-report-notes/Kimi/K3/analysis/kimi-k3-analysis.html">HTML 分析</a></td>
+      <td><a href="Kimi/K3/analysis/kimi-k3-analysis.pdf">PDF 分析</a></td>
+    </tr>
+    <tr>
+      <td rowspan="2" valign="middle">DeepSeek</td>
+      <td>DeepSeek-V4</td>
+      <td><a href="https://aceee-1222.github.io/technical-report-notes/DeepSeek/V4/analysis/deepseek-v4-analysis.html">HTML 分析</a></td>
+      <td><a href="DeepSeek/V4/analysis/deepseek-v4-analysis.pdf">PDF 分析</a></td>
+    </tr>
+    <tr>
+      <td>DeepSeek-V4.1-Flash</td>
+      <td><a href="https://aceee-1222.github.io/technical-report-notes/DeepSeek/V4.1/analysis/deepseek-v4.1-analysis.html">HTML 分析</a></td>
+      <td><a href="DeepSeek/V4.1/analysis/deepseek-v4.1-analysis.pdf">PDF 分析</a></td>
+    </tr>
+    <tr>
+      <td>Huawei</td>
+      <td>openPangu 2.0</td>
+      <td><a href="https://aceee-1222.github.io/technical-report-notes/Huawei/openPangu-2.0/analysis/openpangu-2-analysis.html">HTML 分析</a></td>
+      <td><a href="Huawei/openPangu-2.0/analysis/openpangu-2-analysis.pdf">PDF 分析</a></td>
+    </tr>
+    <tr>
+      <td>Alibaba Cloud / Qwen</td>
+      <td>Qwen3.8-Flash-Next</td>
+      <td><a href="https://aceee-1222.github.io/technical-report-notes/Qwen/Qwen3.8-Flash-Next/analysis/qwen3.8-flash-next-analysis.html">HTML 分析</a></td>
+      <td><a href="Qwen/Qwen3.8-Flash-Next/analysis/qwen3.8-flash-next-analysis.pdf">PDF 分析</a></td>
+    </tr>
+  </tbody>
+</table>
 
 ## 说明
 
