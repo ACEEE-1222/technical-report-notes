@@ -1,0 +1,933 @@
+<!doctype html><html lang="zh-CN" data-report-ready="true"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4d6bfe"><meta name="description" content="DeepSeek-V4.1-Flash 技术报告深度解读：CED、CSA2、Single-Pass mHC、Engram、DSpark、FP4、head-wise Muon、Sinkhorn、45T训练与系统溯源。"><title>DeepSeek-V4.1-Flash 技术报告深度解读</title><style>:root{--blue:#4d6bfe;--deep:#2346d8;--ink:#17213c;--muted:#62708b;--line:#dce4f7;--pale:#f4f7ff;--sans:Inter,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--mono:"SFMono-Regular",Menlo,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:25px}body{margin:0;background:#f4f7ff;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.85}a{color:var(--deep);text-underline-offset:3px}a:hover{color:#152fa9}button{font:inherit}#progress{position:fixed;inset:0 auto auto 0;height:3px;background:var(--blue);z-index:50;width:0}.layout{display:grid;grid-template-columns:265px minmax(0,1fr)}aside{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:#fff;padding:28px 22px}aside img{width:164px;display:block;margin-bottom:24px}.edition{font:11px var(--mono);letter-spacing:.06em;color:var(--muted)}nav{margin-top:25px}nav a{display:block;text-decoration:none;color:#56637e;font-size:13px;line-height:1.55;padding:8px 10px;border-left:2px solid transparent}nav a:hover,nav a.active{color:var(--deep);background:#eef3ff;border-color:var(--blue)}aside .aside-bottom{font-size:11px;color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:18px}main{min-width:0;padding:38px 45px 80px;max-width:1320px;width:100%;margin:auto}.cover{position:relative;overflow:hidden;border-radius:25px;background:linear-gradient(140deg,#173999,#294be0 56%,#4d6bfe);padding:55px 50px;color:white;box-shadow:0 22px 55px #183d941c;min-height:440px}.cover:after{content:"";position:absolute;width:390px;height:390px;right:-120px;bottom:-200px;border:1px solid #ffffff36;border-radius:50%;box-shadow:0 0 0 42px #ffffff08,0 0 0 85px #ffffff05;pointer-events:none}.cover .logo{background:white;padding:10px 16px;border-radius:9px;width:176px;margin-bottom:38px}.eyebrow{font:600 11px var(--mono);letter-spacing:.13em;text-transform:uppercase;opacity:.8}.cover h1{font-size:49px;letter-spacing:-1.5px;line-height:1.14;margin:15px 0 24px}.cover h1 span{display:block;font-size:24px;font-weight:450;letter-spacing:.05em;margin-top:18px}.cover .lead{font-size:17px;max-width:700px;line-height:1.85;color:#edf3ff}.cover-meta{margin-top:30px;font-size:12px;display:flex;gap:16px;flex-wrap:wrap;color:#d5e4ff}.actions{display:flex;gap:10px;margin:22px 0}.actions a,.actions button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 17px;text-decoration:none;font-size:13px;color:var(--deep);cursor:pointer}.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--line);border-radius:15px;margin:24px 0 34px;overflow:hidden}.metric{padding:23px 20px;border-right:1px solid var(--line)}.metric:last-child{border:0}.metric b{display:block;font:700 30px var(--sans);color:var(--deep);line-height:1.4}.metric span{font-size:12px;color:var(--muted)}.folio{background:white;border:1px solid var(--line);border-radius:17px;padding:36px 40px;margin:24px 0;box-shadow:0 7px 25px #2346d805}.chapter{font:650 11px var(--mono);letter-spacing:.1em;color:var(--blue);margin-bottom:13px}.folio h2{font-size:27px;line-height:1.42;color:#10266f;margin:0 0 23px;letter-spacing:-.4px}.folio h3{font-size:18px;line-height:1.6;color:#223969;margin:25px 0 10px}.folio h4{font-size:15px;margin:20px 0 7px}.folio p{margin:11px 0 15px}.folio strong{font-weight:650;color:#142d69}.folio li{margin:6px 0}.folio ul,.folio ol{padding-left:23px;margin:12px 0 16px}.source{font-size:11.5px;line-height:1.65;color:var(--muted);margin-top:17px!important}.source a{color:#5a6ea4}.note,.insight{border-left:3px solid var(--blue);background:#f3f6ff;border-radius:0 8px 8px 0;padding:15px 18px;margin:20px 0;font-size:14px;line-height:1.8}.insight{background:#edf4ff;border-color:#3373e6}.small{font-size:13px;color:var(--muted)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{border:1px solid var(--line);border-radius:10px;padding:17px 20px;background:#fcfdff}.card h3{margin:0 0 9px;font-size:16px}.card p{font-size:14px;margin:5px 0}.table-wrap{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.65}thead{background:#edf2ff;color:#244492}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:650}tbody tr:nth-child(even){background:#fafcff}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tag{display:inline-block;padding:2px 7px;border-radius:4px;background:#edf2ff;color:var(--deep);font:600 10px var(--mono);white-space:nowrap}.formula{background:#f4f7fe;border:1px solid #e0e7f8;border-radius:8px;margin:18px 0;padding:16px 20px;font-family:"Times New Roman","Songti SC",serif;font-size:18px;line-height:1.85;overflow-x:auto;color:#163069}.formula .label{font:11px var(--sans);color:var(--muted);display:block;margin-top:6px}.formula sub,.formula sup{font-size:.7em}.eqline{display:block}.fraction{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.3;margin:0 5px}.fraction>span:first-child{border-bottom:1px solid;padding-bottom:2px}.fraction>span:last-child{padding-top:2px}pre{padding:20px 22px;background:#102451;color:#e4edff;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.8 var(--mono);tab-size:4;margin:19px 0}code{font-family:var(--mono);font-size:.86em;background:#eef3ff;border-radius:4px;padding:2px 4px}pre code{background:none;padding:0;color:inherit;font-size:inherit}.code-caption{font-size:11px;color:var(--muted);margin-top:-10px!important}figure{margin:24px 0 18px;border:1px solid var(--line);padding:16px;border-radius:10px;background:#fff}figure img{display:block;width:100%;height:auto}figcaption{font-size:11.5px;line-height:1.75;color:var(--muted);margin-top:12px}.quote{font-size:20px;color:#25448d;line-height:1.65;margin:20px 0;padding:18px 0 18px 20px;border-left:3px solid #9daefb}.layer-map{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:13px 0 20px}.layer-map span{text-align:center;padding:7px 0;background:#eef2fc;border:1px solid #dbe3f7;border-radius:4px;font:11px/1.5 var(--mono)}.layer-map .full{background:#4d6bfe;color:white;border-color:#4d6bfe}.layer-map .reindex{background:#d5e3ff;color:#173e9b;border-color:#9ab5f5}.layer-map .swa{background:#ecf9fc;color:#247486}.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0}.legend i{display:inline-block;width:35px;border-top:2px solid #4d6bfe;vertical-align:middle;margin-right:6px}.legend .dashed{border-top-style:dashed}.legend .dotted{border-top-style:dotted}.route{width:100%;height:auto;display:block}.route text{font-family:var(--sans);fill:#233866}.route .node{fill:#f1f5ff;stroke:#b5c8f1}.route .target{fill:#4d6bfe;stroke:#4d6bfe}.route .target-text{fill:white;font-weight:600}.route .solid{stroke:#4d6bfe;stroke-width:2;fill:none}.route .related{stroke:#7588b3;stroke-width:2;stroke-dasharray:7 5;fill:none}.timeline{display:grid;grid-template-columns:28fr 6fr 6fr 5fr;gap:3px;margin:18px 0}.timeline div{padding:14px 12px;background:#edf2ff;border-top:4px solid #7c98f7;font-size:12px}.timeline div:nth-child(2){border-color:#4d6bfe}.timeline div:nth-child(3){border-color:#2147d9;background:#e4edff}.timeline div:nth-child(4){border-color:#123797;background:#dbe7ff}.timeline b{display:block;font-size:15px}.references{font-size:12px;line-height:1.8}.references li{padding:5px 0}.ref-number{font-family:var(--mono);color:var(--blue)}.endnote{font-size:12px;color:var(--muted);text-align:center;margin:30px}.mobile-nav{display:none}blockquote{margin-left:0}section{scroll-margin-top:25px}
+@media(max-width:1150px){.layout{grid-template-columns:225px minmax(0,1fr)}aside{padding:24px 15px}main{padding:28px 24px}.folio{padding:28px}.cover{padding:36px}.cover h1{font-size:40px}.metric{padding:18px 12px}.metric b{font-size:25px}}
+@media(max-width:800px){.layout{display:block}aside{display:none}main{padding:15px 13px 40px}.mobile-nav{display:block;background:#fff;padding:10px 14px;border:1px solid var(--line);border-radius:10px;margin:15px 0}.mobile-nav nav{margin:8px 0}.cover{border-radius:16px;padding:28px 23px;min-height:0}.cover .logo{margin-bottom:28px;width:152px}.cover h1{font-size:35px}.cover h1 span{font-size:20px}.cover .lead{font-size:15px}.cover-meta{gap:8px;font-size:11px}.metrics{grid-template-columns:1fr 1fr}.metric:nth-child(2){border-right:0}.metric:nth-child(-n+2){border-bottom:1px solid var(--line)}.folio{padding:24px 21px;border-radius:12px}.folio h2{font-size:23px}.folio h3{font-size:17px}.grid2{grid-template-columns:1fr}.timeline{grid-template-columns:1fr 1fr}.layer-map{grid-template-columns:repeat(5,1fr)}body{font-size:15px}.formula{font-size:16px;padding:13px}.actions{flex-wrap:wrap}th,td{padding:9px}pre{font-size:11px;padding:16px}figure{padding:9px}.legend{gap:10px}.route text{font-size:12px}}
+.folio{overflow-wrap:anywhere}
+@page{size:A4;margin:16mm 17mm 17mm}
+@media print{.grid2{grid-template-columns:1fr 1fr}.layer-map{grid-template-columns:repeat(10,1fr)}.timeline{grid-template-columns:repeat(4,1fr)}.metrics{grid-template-columns:repeat(4,1fr)}.metric:nth-child(-n+2){border-bottom:0}.metric:nth-child(2){border-right:1px solid var(--line)}#scaffolds figure img{max-height:80mm}}
+@media print{html{scroll-behavior:auto}body{background:white;color:#182642;font-size:10.3pt;line-height:1.78;-webkit-print-color-adjust:exact;print-color-adjust:exact}.layout{display:block}aside,.actions,.mobile-nav,#progress,.endnote{display:none}main{padding:0;margin:0;max-width:none;width:auto}.cover{border-radius:0;padding:16mm 12mm;box-shadow:none;min-height:190mm;break-after:page}.cover .logo{width:48mm;margin-bottom:24mm}.cover h1{font-size:39pt;line-height:1.16}.cover h1 span{font-size:21pt;margin-top:9mm}.cover .lead{font-size:13pt;line-height:1.9;margin-top:12mm}.cover-meta{font-size:9pt;margin-top:14mm}.metrics{margin:0 0 7mm;border-radius:0}.metric{padding:4mm 3mm}.metric b{font-size:20pt}.metric span{font-size:8pt}.folio{padding:0;border:0;border-radius:0;margin:0;box-shadow:none;break-before:page}.folio.first{break-before:auto}.chapter{font-size:8pt;margin:0 0 4mm}.folio h2{font-size:22pt;line-height:1.35;margin:0 0 6mm}.folio h3{font-size:12.5pt;margin:5mm 0 2mm}.folio h4{font-size:10.6pt}.folio p{margin:2.5mm 0 3.5mm}.folio li{margin:1.2mm 0}.folio ul,.folio ol{margin:3mm 0 4mm;padding-left:6mm}.source{font-size:8pt;line-height:1.65;margin-top:4mm!important}.note,.insight{font-size:9.3pt;line-height:1.8;padding:3.5mm 4mm;margin:4.5mm 0}.small{font-size:8.7pt}.grid2{gap:4mm}.card{padding:3.5mm}.card h3{font-size:10.8pt}.card p{font-size:9.2pt}.table-wrap{overflow:visible;margin:4mm 0}table{font-size:8.5pt;line-height:1.65;table-layout:auto}th,td{padding:2mm 2.5mm}thead{display:table-header-group}tr{break-inside:avoid}.formula{font-size:12pt;padding:3.5mm 4mm;margin:4mm 0;overflow:visible;break-inside:avoid}.formula .label{font-size:8pt}pre{font-size:8.4pt;line-height:1.72;padding:4mm 5mm;margin:4mm 0;break-inside:avoid;border-radius:5px}.code-caption{font-size:7.6pt}figure{padding:3mm;margin:4.5mm 0;break-inside:avoid;border-radius:5px}figure img{max-height:132mm;object-fit:contain}figcaption{font-size:8pt;line-height:1.7;margin-top:2mm}.quote{font-size:14pt;padding:4mm 5mm;margin:4mm 0}.layer-map{gap:1mm;margin:3mm 0 4mm}.layer-map span{font-size:8pt;padding:2mm 0}.legend{font-size:8pt;margin:3mm 0;gap:4mm}.timeline div{font-size:8.5pt;padding:3mm 2mm}.timeline b{font-size:10pt}.references{font-size:8.6pt;line-height:1.75}.references li{padding:1.2mm 0}.folio h2,.folio h3,.folio h4{break-after:avoid}p{orphans:3;widows:3}.card,.note,.insight{break-inside:avoid}a{text-decoration:none;color:#2346d8}.dense table{font-size:8pt}.dense th,.dense td{padding:1.7mm 2mm}.dense p{margin:2.2mm 0 3mm}.compact figure img{max-height:110mm}.appendix{font-size:9.5pt}}
+</style></head><body><div id="progress" aria-hidden="true"></div><div class="layout"><aside><a href="#top"><img src="../../../assets/deepseek-v4.1/deepseek-logo.png" alt="DeepSeek logo"></a><div class="edition">TECHNICAL REPORT NOTES<br>V4.1 FLASH / 2026.09</div><nav aria-label="章节目录"><a href="#overview">01 阅读结论</a>
+<a href="#reading-guide">读前说明 · 术语与数据流</a>
+<a href="#architecture">02 整体架构与多模态</a>
+<a href="#ced">03 CED 执行路径</a>
+<a href="#csa2">04 CSA2 与分层索引</a>
+<a href="#mhc">05 Single-Pass mHC</a>
+<a href="#engram">06 Engram 条件记忆</a>
+<a href="#dspark">07 DSpark 投机解码</a>
+<a href="#fp4">08 FP4 与缓存账本</a>
+<a href="#optimizer">09 结构化优化器</a>
+<a href="#systems">10 训练与部署系统</a>
+<a href="#pretraining">11 45T 预训练</a>
+<a href="#posttraining">12 任务合成与 RL</a>
+<a href="#effort">13 可控推理 effort</a>
+<a href="#async">14 异步后训练与 OPD</a>
+<a href="#evaluation">15 评测与 Agent Team</a>
+<a href="#provenance">16 技术溯源</a>
+<a href="#implementation-scope">代码核查 · 实现范围与入口</a>
+<a href="#assessment">17 总结与证据范围</a>
+<a href="#references">参考文献 / 36 项</a></nav><div class="aside-bottom">中文技术解读与溯源<br>静态 HTML · A4 PDF<br>独立分析，非官方文档</div></aside><main id="top"><header class="cover"><img class="logo" src="../../../assets/deepseek-v4.1/deepseek-logo.png" alt="DeepSeek"><div class="eyebrow">Architecture · Training · Systems · Provenance</div><h1>DeepSeek-V4.1<span>Flash 技术报告深度解读</span></h1><p class="lead">从因果编码器-解码器到跨层稀疏缓存，<br>理解百万上下文模型如何重排计算、记忆与训练。</p><div class="cover-meta"><span>2026 年 9 月 10 日</span><span>原报告 51 页</span><span>架构、训练与代码详解版</span></div></header><div class="actions"><a href="../original/DeepSeek_V41_Tech_Report.pdf">查看原始报告</a><a href="deepseek-v4.1-analysis.pdf">打开解读 PDF</a><button type="button" onclick="window.print()">打印 / 导出</button></div><details class="mobile-nav"><summary>展开章节目录</summary><nav><a href="#overview">01 阅读结论</a>
+<a href="#reading-guide">读前说明 · 术语与数据流</a>
+<a href="#architecture">02 整体架构与多模态</a>
+<a href="#ced">03 CED 执行路径</a>
+<a href="#csa2">04 CSA2 与分层索引</a>
+<a href="#mhc">05 Single-Pass mHC</a>
+<a href="#engram">06 Engram 条件记忆</a>
+<a href="#dspark">07 DSpark 投机解码</a>
+<a href="#fp4">08 FP4 与缓存账本</a>
+<a href="#optimizer">09 结构化优化器</a>
+<a href="#systems">10 训练与部署系统</a>
+<a href="#pretraining">11 45T 预训练</a>
+<a href="#posttraining">12 任务合成与 RL</a>
+<a href="#effort">13 可控推理 effort</a>
+<a href="#async">14 异步后训练与 OPD</a>
+<a href="#evaluation">15 评测与 Agent Team</a>
+<a href="#provenance">16 技术溯源</a>
+<a href="#implementation-scope">代码核查 · 实现范围与入口</a>
+<a href="#assessment">17 总结与证据范围</a>
+<a href="#references">参考文献 / 36 项</a></nav></details><div class="metrics"><div class="metric"><b>8B / 16B</b><span>Prefill / Decode 激活参数</span></div><div class="metric"><b>890 B</b><span>每 token 全局 KV 缓存</span></div><div class="metric"><b>45T</b><span>主模型预训练 tokens</span></div><div class="metric"><b>1M</b><span>支持的上下文长度</span></div></div><section class="folio first" id="overview"><div class="chapter">01 / EXECUTIVE READING</div>
+<h2>围绕长上下文 Agent，重排计算与存储</h2>
+<p>DeepSeek-V4.1-Flash 的主线，是把模型结构、训练方法与缓存系统一起改造，使百万 token 上下文更适合反复读入长提示、生成较短增量的 Agent 工作负载。报告题名中的 <em>Pushing the Limits of KV Cache Compression</em> 指向一个明确目标：减少为每个历史 token 长期保留的状态，同时维持较强的模型能力。</p>
+<div class="grid2"><div class="card"><h3>计算路径：CED</h3><p>40 层网络拆成 20 层因果编码器和 20 层解码器。大部分提示只经过前半网络；新生成 token 仍经过全部网络。</p></div><div class="card"><h3>缓存与检索：CSA2</h3><p>在压缩 KV 条目之外，跨层共享主 KV、indexer K 和 Top-K 索引。解码器后续检索进一步限制在候选池内。</p></div><div class="card"><h3>容量与训练：Engram + 优化器</h3><p>196B 条件记忆补充 552B 主干；head-wise Muon 和 Sinkhorn 更新分别处理注意力头异质性与巨型嵌入表。</p></div><div class="card"><h3>部署适配：训练进入系统细节</h3><p>后训练纳入分层检索、FP4 主 KV 和 SWA 有界重放，让模型适应实际部署时的信息与精度约束。</p></div></div>
+<h3>四组数字，分别对应容量、计算、缓存与训练</h3>
+<p><strong>552B + 196B</strong> 描述主干与条件记忆的参数容量；<strong>8B / 16B</strong> 描述 prefill / decode 每 token 激活的参数；<strong>890 bytes/token</strong> 描述全局 KV 的打包存储；<strong>45T tokens</strong> 描述主模型预训练量。</p>
+<div class="insight">V4.1 围绕同一条计算链调整三件事：<strong>历史信息在哪里生成、多少层共享它、当前 token 如何选取它</strong>。训练再把压缩、搜索范围与缓存恢复方式纳入模型的学习过程。</div>
+<p class="source">依据：报告摘要、§1、§2.1、§4.2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=1" title="打开原报告第 1 页">[原文 p.1]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=4" title="打开原报告第 4 页">[原文 p.4]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=7" title="打开原报告第 7 页">[原文 p.7]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=22" title="打开原报告第 22 页">[原文 p.22]</a> 架构与代码对照采用官方固定提交 df42c109；评测表保留所提供 PDF 的数值，来源差异列于文末。</p>
+</section>
+<section class="folio" id="reading-guide" data-after="overview">
+<div class="chapter">01 / READING GUIDE · DATA & STATE</div>
+<h2>先把一次预测拆成三个问题</h2>
+<p>给定“请根据前面的日志定位故障”，模型需要形成当前位置的表示，找到历史中有用的日志，再计算下一 token 的概率。V4.1 的结构变化分别作用于这三步。</p>
+<div class="table-wrap"><table><thead><tr><th>概念</th><th>在一次预测中的工作</th><th>后文对应设计</th></tr></thead><tbody>
+<tr><td>Hidden state / 隐藏状态</td><td>一个位置当前拥有的特征向量；经过每层计算后更新</td><td>40 层主干、mHC 多流、MoE</td></tr>
+<tr><td>Query / Q</td><td>从当前特征生成的“查询向量”，决定需要读取什么</td><td>各层独立主 query；部分层生成 indexer query</td></tr>
+<tr><td>Key / K 与 Value / V</td><td>K 用来与 Q 匹配，V 提供匹配后汇入输出的内容</td><td>紧凑 KV 表示、CSA2 压缩与跨层共享</td></tr>
+<tr><td>KV cache / 历史缓存</td><td>保存已经计算过的历史表示，供后续 token 继续查询</td><td>全局 KV、128-token SWA、FP4 与重放</td></tr>
+</tbody></table></div>
+<h3>一长一短两类历史，再加一份位置清单</h3>
+<p><strong>全局 KV</strong>覆盖整段历史，按层组共享；<strong>SWA KV</strong>保存当前层最近 128 个位置；<strong>Top-K 索引</strong>是一串整数，指明本轮要从全局缓存读取哪些行。模型把选中的全局行和本层滑窗行一起交给主注意力聚合。</p>
+<p><strong>Prefill</strong>把已有提示处理成缓存并给出首个输出；<strong>decode</strong>在之后每一步处理一个新 token。CED 调整前者的执行路径，CSA2 则同时减少两阶段需要维护的独立缓存。</p>
+<h3>代码阅读约定</h3>
+<p>以下以 B 表示 batch size，S 表示本次输入长度，d = 5120 表示主干宽度。张量形状按完整逻辑模型书写，实际多卡执行会切分部分维度。代码框围绕关键依赖教学重写，旁边提供官方符号与固定提交行号；报告部署流程、训练算法和参考实现的对应范围统一列于文末。</p>
+<p class="source">官方入口：Transformer.forward、Attention.forward、SharedAttentionRuntime。<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L1241" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L1241-1272]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L765" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L765-788]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L1166" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L1166-1180]</a>。</p>
+</section>
+
+<section class="folio" id="architecture">
+<div class="chapter">02 / ARCHITECTURE · OVERVIEW</div>
+<h2>整体架构：一条因果链，两种执行方式</h2>
+<figure><a href="../../../assets/deepseek-v4.1/figure-3.png" title="查看原图"><img src="../../../assets/deepseek-v4.1/figure-3.png" alt="原报告 Figure 3：DeepSeek-V4.1-Flash 架构，包括20层编码器、20层解码器和CSA2模式"></a><figcaption>原报告 Figure 3，p.7。左侧为因果编码器，右侧为解码器；CSA2 的两个参数分别表示压缩比和工作模式。图中还标出 Engram、Single-Pass mHC、视觉输入及候选池。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=7" title="打开原报告第 7 页">[原文 p.7]</a></figcaption></figure>
+<p>文本经 token embedding，图片经 DeepSeekViT 和视觉-语言投影器，形成统一序列。序列进入因果编码器；编码器的最终表示同时成为解码器全局 KV 的来源。解码器仍逐层构造自己的局部滑窗状态，并计算新的注意力输出和 MoE 输出。</p>
+<p>这里的“编码器”使用<strong>因果约束</strong>：位置 <i>t</i> 读取自身与更早位置。整个模型按“已有序列 → 下一个 token”自回归运行。编码器负责形成历史表示，解码器负责在这些表示上继续进行深层计算。</p>
+<p class="source">依据：报告 §2.1-2.2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=7" title="打开原报告第 7 页">[原文 p.7]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=9" title="打开原报告第 9 页">[原文 p.9]</a></p>
+</section>
+
+<section class="folio dense" id="configuration">
+<div class="chapter">02 / ARCHITECTURE · CONFIGURATION</div>
+<h2>把模型配置落到具体张量</h2>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>报告配置</th><th>含义</th></tr></thead><tbody>
+<tr><td>主干</td><td>40 层；hidden = 5,120</td><td>前 20 层编码器，后 20 层解码器</td></tr>
+<tr><td>MoE FFN</td><td>384 个路由专家 + 1 个共享专家；Top-6</td><td>每 token 选 6 个路由专家，共享专家另算</td></tr>
+<tr><td>专家内部</td><td>intermediate = 2,304；SwiGLU</td><td>保留 activation clamping，阈值 10</td></tr>
+<tr><td>主注意力</td><td>64 heads × 512；query latent = 1,280</td><td>不同 query head 读取共享的紧凑 KV 表示</td></tr>
+<tr><td>输出投影</td><td>8 groups；每组 intermediate = 1,024</td><td>延续分组、低秩输出投影设计</td></tr>
+<tr><td>稀疏索引器</td><td>32 heads × 128；Top-512</td><td>索引器负责选条目，主 query 负责实际注意力</td></tr>
+<tr><td>局部状态</td><td>SWA window = 128</td><td>各层独立生成，不随全局 KV 一起跨层复用</td></tr>
+<tr><td>残差连接</td><td>mHC 4 streams；20 次 Sinkhorn 迭代</td><td>多流残差的约束映射；不同于优化器的 11 次迭代</td></tr>
+<tr><td>Engram</td><td>196B；2 个模块</td><td>位于 0-based 第 1、14 层，均在编码器内</td></tr>
+<tr><td>视觉编码器</td><td>32 层；hidden 1,024；16 heads；patch 14</td><td>3×3 pixel-unshuffle 后通过两层 MLP 接主干</td></tr>
+<tr><td>DSpark</td><td>3 层；window 128；一次提出 5 个草稿位置</td><td>独立草稿目标，用于投机解码</td></tr>
+</tbody></table></div>
+<h3>容量增长与单 token 计算量变化方向不同</h3>
+<p>相较 V4-Flash 的 284B 主干，V4.1-Flash 的主干扩大到 552B，另增加 196B Engram；但长提示的 prefill 激活参数从 13B 降到约 8B，decode 则为 16B。这体现了“扩大参数容量，同时改变被执行路径”的设计。</p>
+<p>主干与 Engram 两组报告数值合计约 <strong>748B</strong>。计算成本还受历史长度、检索次数、数值精度和额外投影影响；后文分别展开参数与缓存账本。</p>
+<p class="source">依据：§4.2.1-4.2.2、Table 1。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=21" title="打开原报告第 21 页">[原文 p.21]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=22" title="打开原报告第 22 页">[原文 p.22]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=24" title="打开原报告第 24 页">[原文 p.24]</a> 发布配置与推理配置的 36 项对应字段一致：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/config.json#L22" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[config.json · L22]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/config.json#L1" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/config.json · L1]</a>。</p>
+</section>
+<section class="folio" id="tensor-path" data-after="configuration">
+<div class="chapter">02 / CODE WALKTHROUGH · ONE TOKEN</div>
+<h2>一个 token 如何变成 64 个查询，再回到 5120 维</h2>
+<p>在 attention 子层入口，mHC 先将四条残差流混合并归一化，得到 x，形状为 <code>[B,S,5120]</code>。主注意力再依次执行下面的变换。</p>
+<div class="table-wrap"><table><thead><tr><th>官方符号</th><th>逻辑形状变化</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>wq_a</code>、<code>q_norm</code></td><td>5120 → 1280</td><td>生成紧凑 query 中间表示 qr</td></tr>
+<tr><td><code>wq_b</code></td><td>1280 → 64×512</td><td>展开为 64 个主查询，每个查询 512 维</td></tr>
+<tr><td><code>wkv</code>、<code>kv_norm</code></td><td>5120 → 512</td><td>当前层 SWA 的共享 KV；全局 KV 由 source 层另行生成</td></tr>
+<tr><td><code>sparse_attn</code></td><td>Q + 选中 KV → 64×512</td><td>每个 head 独立匹配和聚合，得到 64 个读出向量</td></tr>
+<tr><td><code>wo_a</code></td><td>8 组 × 4096 → 8 组 × 1024</td><td>每组包含 8 个 head，组内低秩投影</td></tr>
+<tr><td><code>wo_b</code></td><td>8192 → 5120</td><td>合并各组结果，交回残差流</td></tr>
+</tbody></table></div>
+<p>64 个 query head 共享同一组紧凑 KV 行。可以把它理解为：历史材料只有一份，64 个查询从不同方向提出问题，因而产生不同的权重与读出结果。这种共享直接影响后面的缓存记账。</p>
+<h3>位置与内容如何放在同一个向量里</h3>
+<p>主 head 的 512 维分为 448 维内容分量和最后 64 维 RoPE 分量。代码只旋转后 64 维；注意力读出后对对应分量施加逆旋转，再做分组输出投影。查询、缓存位置和输出坐标由这一对旋转关联起来。</p>
+<p>索引器也读取 qr，但用自己的 <code>wq_b</code> 展开成 <code>32×128</code> 的小查询。主注意力与索引器因此共享前段 query 特征，并分别学习后段投影。</p>
+<p class="source">主注意力参数：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L622" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L622-651]</a>；执行顺序：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L765" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L765-788]</a>；索引器 query：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L514" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L514-515]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L550" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L550-552]</a>。</p>
+</section>
+
+<section class="folio" id="multimodal">
+<div class="chapter">02 / ARCHITECTURE · NATIVE MULTIMODALITY</div>
+<h2>视觉输入怎样进入同一条因果序列</h2>
+<p>DeepSeekViT 以 ViT 为基础从头训练，支持可变宽高的图片。报告做了几项配套改造：用二维 RoPE 替换绝对位置 embedding，用线性层实现 patch 投影以匹配 Muon，内部采用 RMSNorm 和 SwiGLU。</p>
+<div class="formula">图片 → 14×14 patch → DeepSeekViT → 3×3 pixel-unshuffle → 两层 MLP → 主干 token 序列</div>
+<p><strong>Pixel-unshuffle 把空间信息移到通道维。</strong>相邻 3×3 个 patch token 的特征拼成一个更宽的向量，空间 token 数变为原来的 1/9，再由投影器变换到语言模型 hidden dimension。每个新 token 汇集了原来九个位置的信息。</p>
+<p>以最大 1,344 × 1,344 分辨率为例，patch 网格为 96 × 96；重排后变成 32 × 32，即 <strong>1,024 个视觉 token</strong>。这是按报告 patch 与重排配置推算的方形图像示例，实际序列还受图片形状与输入组织方式影响。</p>
+<h3>图像、文本共用专家，分别做路由负载调节</h3>
+<p>两种模态可以有很不相同的路由分布。V4.1 沿用 auxiliary-loss-free balancing 的思路，为图像和文本分别维护专家偏置 <i>b</i><sup>img</sup> 与 <i>b</i><sup>text</sup>，在 Top-K 选择时加入对应偏置；选中专家的输出权重仍用原始路由分数。</p>
+<div class="formula">experts(t) = Top6<sub>e</sub>[s<sub>t,e</sub> + b<sub>e</sub><sup>modality(t)</sup>]<span class="label">偏置负责调节入选机会，原始分数负责决定选中专家的混合权重。</span></div>
+<p>图像与文本共享同一个专家集合，分别纠正各自的负载。主模型从训练开始混合图文输入；视觉编码器的参数更新由冻结与解冻阶段控制。</p>
+<p class="source">依据：§2.1.1、§4.2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=8" title="打开原报告第 8 页">[原文 p.8]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=21" title="打开原报告第 21 页">[原文 p.21]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=22" title="打开原报告第 22 页">[原文 p.22]</a> 上游：ViT <a href="#ref-vit" title="An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale">[23]</a>、二维位置表示在此为报告明确设计、loss-free balancing <a href="#ref-balance" title="Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts">[15]</a>。</p>
+</section>
+<section class="folio" id="vision-code" data-after="multimodal">
+<div class="chapter">02 / CODE WALKTHROUGH · IMAGE TOKENS</div>
+<h2>视觉编码：用一张方形图片走通形状变化</h2>
+<p>以 1344×1344 的已预处理图片为例，每个 14×14 RGB patch 含 588 个数。<code>PatchEmbed.proj</code> 将它投影为 1024 维，得到 96×96 = 9216 个 patch token。</p>
+<div class="formula"><span class="eqline">[9216, 588] → PatchEmbed → [9216, 1024]</span><span class="eqline">→ 32 层 ViT → [96, 96, 1024]</span><span class="eqline">→ 3×3 分组 → [1024, 9216]</span><span class="eqline">→ Linear → GELU → Linear → [1024, 5120]</span><span class="label">此处第二个 9216 表示 9×1024 个通道；同一个数字在前后两步分别表示 token 数与通道数。</span></div>
+<p>ViT 内部，每个图像位置可以读取整张图片，二维 RoPE 分别编码行和列坐标。<code>Aligner.forward</code> 随后用 <code>unfold</code> 把 3×3 邻域拼接成一个向量；两层线性变换把 9216 维压到语言主干的 5120 维。</p>
+<h3>图片在语言序列里占据哪些位置</h3>
+<p><code>merge_image_embeddings</code> 将视觉向量写入序列中的图像槽位，同时给图片开始、结束和换行标记填入学习到的向量。因而 1024 是这个例子的视觉特征 token 数，完整图片跨度还包括结构标记。</p>
+<p>主干为这些位置建立图像 mask：MoE 根据它选择图像路由偏置；Engram 根据它跳过图像位置的写入，并截断跨图片的 n-gram。两种模块由同一套输入组织保持一致。</p>
+<p class="source"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/vision.py#L37" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/vision.py · L37-60]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/vision.py#L87" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/vision.py · L87-119]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L1228" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L1228-1263]</a>。方形尺寸为按配置展开的示例；实际预处理支持可变宽高。</p>
+</section>
+<section class="folio" id="moe-code" data-after="vision-code">
+<div class="chapter">02 / CODE WALKTHROUGH · EXPERT ROUTING</div>
+<h2>MoE：一次选择，六个专家，各自写入一部分结果</h2>
+<p>attention 完成后，FFN 接收归一化的 5120 维向量。路由器先为 384 个专家各算一个分数；代码使用 <code>sqrt(softplus(logit))</code>，得到正值，再按当前 token 的模态加入负载校正偏置。</p>
+<pre><code>score = sqrt(softplus(x @ router_weight.T))  # [tokens,384]
+bias = image_bias if is_image else text_bias
+ids = topk(score + bias, k=6)
+mix = score[ids] / sum(score[ids]) * 1.5
+y = shared_expert(x)
+for expert_id, weight in zip(ids, mix):
+    y += weight * expert[expert_id](x)</code></pre>
+<h3>为什么选择分数与混合权重分两步</h3>
+<p>假设两个专家的原始分数分别为 0.8 和 0.6，第二个专家得到 +0.3 的负载偏置，入选排序便变成 0.8 对 0.9。选中后，混合仍由原始 0.8、0.6 决定。偏置通过提高较空闲专家的入选机会调节利用率，内容匹配分数继续控制输出大小。</p>
+<h3>每个专家内部计算什么</h3>
+<p>专家包含三张矩阵：<code>w1</code> 产生 gate，<code>w3</code> 产生 up，两者从 5120 投到 2304 维；计算 <code>SiLU(gate) × up</code> 后，<code>w2</code> 投回 5120 维。up 截到 [-10,10]，gate 只设置上界 10，以约束低精度激活幅度。</p>
+<p>共享专家对每个 token 执行一次；路由专家按 token 选择。参考实现把专家分给不同 rank，本地计算后用 all-reduce 合并结果。发布配置使用 FP4 路由专家权重，默认线性层采用 FP8。</p>
+<p class="source">路由：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L792" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L792-827]</a>；专家与分片：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L830" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L830-904]</a>。上游：<a href="#ref-moe" title="DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models">[14]</a> <a href="#ref-balance" title="Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts">[15]</a>。两专家数值为便于阅读的缩小示例。</p>
+</section>
+
+<section class="folio" id="ced">
+<div class="chapter">03 / CAUSAL ENCODER-DECODER</div>
+<h2>CED：让编码器一次准备好解码器的历史信息</h2>
+<h3>通常的依赖：每层历史 KV 要靠这一层的输入生成</h3>
+<p>在普通 decoder-only Transformer 中，要准备第 40 层对整段提示的 KV，通常必须让这些 token 先经过前 39 层。即使最终只需要从提示末尾继续生成，也得为整段提示逐层计算。</p>
+<p>CED 改变了<strong>解码器全局 KV 的来源</strong>。令 <i>H</i><sub>20</sub> 为编码器输出，后半网络的全局 KV 条目及压缩权重，都可以直接从它投影得到：</p>
+<div class="formula"><span class="eqline">C<sup>ℓ</sup> = H<sub>20</sub> W<sub>ℓ</sub><sup>KV</sup>，&nbsp; Z<sup>ℓ</sup> = H<sub>20</sub> W<sub>ℓ</sub><sup>Z</sup>，&nbsp; ℓ ∈ Decoder</span><span class="label">报告 Eq. (1) 的 40 层实例。C 是待压缩 KV 条目，Z 是压缩权重；实际 CSA2 配置只保留一个解码器 Full 主缓存。</span></div>
+<p>因此，历史 token 做完前 20 层，就可以生成后半网络要查询的全局信息，不必先经过这 20 层解码器的全部 attention 和 FFN。解码器各层依然使用<strong>自己的 query</strong>，对同一信息源进行不同的读取。</p>
+<h3>提示处理与新 token 生成，执行长度不同</h3>
+<p>decode 时，每个新 token 都经过完整 40 层。提示阶段的主要需求是准备历史缓存，因此可以省去大量历史位置的解码器计算。逐位置训练则需要各位置的预测损失，沿完整计算图学习各层参数。</p>
+<h3>明确的技术来源：YOCO</h3>
+<p>报告明确说明 CED 受 <em>You Only Cache Once</em>（YOCO）启发。YOCO 用 self-decoder 生成缓存，再由 cross-decoder 复用，并允许 prefill 提前结束。V4.1 将这一分工与 CSA2 结合，同时为局部信息保留各层独立的 SWA。后者也带来了需要处理的状态重放问题。</p>
+<p class="source">报告 §2.2，Eq. (1)。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=9" title="打开原报告第 9 页">[原文 p.9]</a> 上游：<a href="#ref-yoco" title="You Only Cache Once: Decoder-Decoder Architectures for Language Models">[4]</a>。本段“仍按完整计算图训练”是根据逐位置训练目标与部署早退路径作出的机制解释。</p>
+</section>
+
+<section class="folio" id="ced-forward">
+<div class="chapter">03 / CED · FORWARD PATH</div>
+<h2>用执行流程理解 8B / 16B</h2>
+<pre><code># 解释性伪代码：突出依赖关系，省略量化、并行与边界处理
+def prefill(prompt):
+    h20 = causal_encoder(prompt)           # 全部 N 个提示 token
+    global_kv = decoder_kv_projection(h20) # 很轻的全局 KV 生成路径
+    decoder(h20[-128:], global_kv)         # 构造近似的解码器局部状态
+    return next_token_logits, caches
+
+def decode_one(new_token, caches):
+    h20 = causal_encoder.step(new_token, caches.encoder)
+    append_decoder_global_kv(h20)
+    h40 = decoder.step(h20, caches.decoder)
+    return output_head(h40)</code></pre>
+<p class="code-caption">报告部署路径的教学重写，突出 CED 与 128-token 重放的依赖；量化、多流状态与缓存命中处理在相应章节展开。</p>
+<p>上述流程中，提示的大多数 token 只执行编码器；只有末尾 128 个位置需要通过解码器重放，以初始化它的局部滑窗状态。新生成 token 则执行完整主干，因此报告区分 prefill 的 8B 与 decode 的 16B。</p>
+<div class="formula"><span class="eqline">传统 prefill：O(NL)</span><span class="eqline">CED prefill：O(NL/2 + WL/2)，&nbsp; W = 128</span><span class="label">当 N ≫ W 时，按层计算量接近减半。该式省略模块常数与轻量投影开销。</span></div>
+<p>若取 <i>N</i> = 65,536，按上述层数近似，计算比例为 (N + 128)/(2N) ≈ <strong>50.10%</strong>。这是本文根据公式计算的示例；短提示、图像编码、不同层算子耗时和缓存命中率会改变实际延迟。</p>
+<div class="note">这里的 128-token 重放是近似状态重建。多层 SWA 的理论感受野会随深度扩展，20 层解码器完整恢复所需的尾段可达约 128 × 20 = 2,560 token。V4.1 利用有效感受野更短的观察，将重放约束为一个窗口，并在后训练中适配。</div>
+<p class="source">依据：报告 §2.2、§3.2.2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=9" title="打开原报告第 9 页">[原文 p.9]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=20" title="打开原报告第 20 页">[原文 p.20]</a> 有效感受野背景：<a href="#ref-powerattention" title="PowerAttention: Exponentially Scaling of Receptive Fields for Effective Sparse Attention">[10]</a>。</p>
+</section>
+
+<section class="folio" id="csa2">
+<div class="chapter">04 / CSA2 · COMPRESSION</div>
+<h2>CSA2：条目、序列、层，三个方向一起压缩</h2>
+<p>稀疏注意力减少实际读取的历史条目，但缓存中的 KV 可能仍然逐层、逐 token 保存。CSA2 同时控制三个维度：每条 KV 有多大、每多少原始 token 生成一条 KV，以及多少层共享同一份 KV。</p>
+<div class="formula">全局缓存容量 ≈ 每条 KV 字节数 × 每份缓存的条目数 × 独立缓存份数<span class="label">缓存记账分解；对不同序列压缩率的缓存分别计算后求和。</span></div>
+<h3>从 V4 的 CSA 到 V4.1 的 CSA2</h3>
+<div class="table-wrap"><table><thead><tr><th>环节</th><th>CSA（V4）</th><th>CSA2（V4.1）</th></tr></thead><tbody>
+<tr><td>压缩窗口</td><td>每 m 步生成条目，来源覆盖 2m 个位置，相邻窗口重叠</td><td>每 m 个位置一组，不重叠</td></tr>
+<tr><td>压缩内位置权重</td><td>加入绝对位置 embedding</td><td>移除这一压缩器内部的位置 embedding</td></tr>
+<tr><td>indexer K 来源</td><td>从 hidden state 走独立压缩路径</td><td>从 main KV 直接投影得到</td></tr>
+<tr><td>跨层状态</td><td>各层自身计算为基本单位</td><td>区分缓存共享与索引复用，静态配置三种模式</td></tr>
+<tr><td>全局注意力组合</td><td>CSA 与 HCA 混合</td><td>纯 CSA2；局部 SWA 仍保留</td></tr>
+</tbody></table></div>
+<p>CSA2 在完成压缩后对 KV 施加 RoPE，将位置处理放到压缩表示上。压缩率 <i>m</i> = 1 时，每个位置直接产生一条记录，再通过跨层共享减少缓存份数。</p>
+<h3>一个最小的压缩示意</h3>
+<p>设第 <i>b</i> 组含 <i>m</i> 个位置，<i>c</i><sub>t,j</sub> 为第 <i>j</i> 个通道的 KV 内容，<i>z</i><sub>t,j</sub> 为压缩权重。沿组内位置归一化再聚合，可写成：</p>
+<div class="formula">c̄<sub>b,j</sub> = ∑<sub>t∈block(b)</sub> softmax<sub>t</sub>(z<sub>t,j</sub>) · c<sub>t,j</sub><span class="label">用于说明沿序列压缩的机制；省略归一化、位置旋转和存储格式。m = 1 时组内权重为 1。</span></div>
+<p class="source">依据：报告 §2.3。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=9" title="打开原报告第 9 页">[原文 p.9]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=10" title="打开原报告第 10 页">[原文 p.10]</a> 明确改造自 V4 的 CSA：<a href="#ref-v4" title="DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence">[1]</a>；紧凑 KV 的 MLA 背景：<a href="#ref-v2" title="DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model">[2]</a>。</p>
+</section>
+<section class="folio" id="compressor-code" data-after="csa2">
+<div class="chapter">04 / CODE WALKTHROUGH · COMPRESSOR</div>
+<h2>压缩率 2：两个历史位置怎样合成一条 KV</h2>
+<p><code>Compressor</code> 为输入分别计算 512 维内容向量和 512 维压缩分数。压缩分数沿组内位置做 softmax，因此<strong>每个通道都可以采用不同的两个位置混合比例</strong>。</p>
+<pre><code>content = wkv(x)                     # [B,S,512]
+score = wgate(x)                     # [B,S,512]
+content = content.reshape(B,S//2,2,512)
+score = score.reshape(B,S//2,2,512)
+latent = (softmax(score, dim=2) * content).sum(dim=2)
+latent = rmsnorm(latent)             # [B,S//2,512]</code></pre>
+<p>只看某一个通道：两个位置的内容为 2、10，分数为 0、ln3，则权重为 1/4、3/4；该通道输出 0.25×2 + 0.75×10 = <strong>8</strong>。相邻通道可以更偏向第一个位置，从而保留不同类型的信息。</p>
+<h3>生成时如何凑齐一组</h3>
+<p>prefill 直接将完整位置组 reshape 后并行处理。decode 每次只到来一个新 token：第一个先写入 <code>kv_state</code> 和 <code>score_state</code>，第二个到来时完成聚合并追加一条全局记录。尚未成组的近期 token 仍可经本层 SWA 读取。</p>
+<h3>主 KV 和 indexer K 的生成顺序</h3>
+<p>同一个 latent 先走 <code>wk → RMSNorm</code> 生成 128 维 indexer K，再分别对 indexer K 与 512 维主 latent 施加 RoPE 和量化。代码在主 latent 被原地旋转前生成 indexer K，保证索引器投影读到旋转前的内容。</p>
+<p>压缩率为 1 的第 20 层直接执行 <code>RMSNorm(wkv(x))</code>，每个 token 产生一条全局记录。两种压缩率共享后续的索引、量化与层间复用接口。</p>
+<p class="source"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L429" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L429-485]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L527" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L527-548]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L739" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L739-763]</a>。代码框展示完整偶数组；边界暂存按正文说明处理。</p>
+</section>
+<section class="folio" id="attention-example" data-after="compressor-code">
+<div class="chapter">04 / CODE WALKTHROUGH · SELECT & READ</div>
+<h2>选中位置之后，真正的 attention 才开始分配权重</h2>
+<p>索引器对每个历史条目计算一组小 query 与 K 的点积，将负值截为零，再乘当前 token 生成的 head 权重并求和，得到一个标量排名分数。Top-K 将这些分数变成位置清单。</p>
+<div class="formula">index_score(t,u) = ∑<sub>h=1…32</sub> a<sub>t,h</sub> · max(0, q<sub>t,h</sub><sup>idx</sup> · k<sub>u</sub><sup>idx</sup>)<span class="label">a 包含 weights_proj 输出与维度缩放；t 为当前查询位置，u 为压缩缓存行号。</span></div>
+<p>主注意力拿到位置清单后，将其与本层 SWA 的行索引拼接。64 个主 head 各自用 512 维 query 对这些 KV 行重新点积，在联合列表上归一化，再把缓存向量加权相加。</p>
+<h3>把一个 head 缩小到三条记录</h3>
+<p>假设本轮读两条全局记录和一条局部记录，其主注意力 logits 分别为 ln2、0、ln3。指数值为 2、1、3。若该 head 的可学习 attention sink logit 为 0，归一化分母再加 1，三条记录权重便是 <strong>2/7、1/7、3/7</strong>。</p>
+<div class="formula">output = (2/7) · v<sub>global1</sub> + (1/7) · v<sub>global2</sub> + (3/7) · v<sub>local</sub><span class="label">剩余 1/7 分配给 sink；它只进入归一化分母，允许模型减少从这批历史记录读取的总量。</span></div>
+<p>Reuse 层沿用全局记录的位置清单，但它有新的主 query、SWA 内容与 sink 参数，因此会重新得到自己的三个 logits 和权重。位置复用与逐层信息处理就在这里衔接起来。</p>
+<p class="source">索引打分：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L550" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L550-580]</a>；联合读取：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L765" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L765-788]</a>；sink 与在线 softmax：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/kernel.py#L310" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/kernel.py · L310-386]</a>。三条记录数值为教学示例。</p>
+</section>
+
+<section class="folio" id="csa-modes">
+<div class="chapter">04 / CSA2 · THREE MODES</div>
+<h2>Full、Reindex、Reuse：到底复用了什么？</h2>
+<figure><a href="../../../assets/deepseek-v4.1/figure-4.png" title="查看原图"><img src="../../../assets/deepseek-v4.1/figure-4.png" alt="原报告 Figure 4，CSA2 Full、Reindex、Reuse 三种模式"></a><figcaption>原报告 Figure 4，p.10。黄色是共享的 main KV 与 indexer K；红色是复用的 Top-K 位置。三种模式都保留当前层自己的主 query 和 SWA KV。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=10" title="打开原报告第 10 页">[原文 p.10]</a></figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th>当前层操作</th><th>Full</th><th>Reindex</th><th>Reuse</th></tr></thead><tbody>
+<tr><td>主 query、局部 SWA KV</td><td>新计算</td><td>新计算</td><td>新计算</td></tr>
+<tr><td>main KV、indexer K</td><td>新生成</td><td>共享最近 Full</td><td>共享最近 Full</td></tr>
+<tr><td>indexer query</td><td>新计算</td><td>新计算</td><td>不计算</td></tr>
+<tr><td>打分与 Top-K</td><td>新计算</td><td>重新选取</td><td>复用最近一次选择</td></tr>
+<tr><td>实际注意力输出</td><td>新计算</td><td>新计算</td><td>新计算</td></tr>
+</tbody></table></div>
+<p><strong>索引器负责选位置，主注意力负责分配权重。</strong>Reuse 层接收上一索引层选好的位置，用当前层自己的主 query 重新打分、归一化和聚合，因此每层仍能提取不同的信息。</p>
+<p>Reindex 进一步更新“要读哪些位置”：缓存内容沿用最近的 Full，选择依据改成当前层的 indexer query。缓存共享与选择结果共享由两组层索引分别控制。</p>
+<p class="source">依据：报告 §2.3.1。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=10" title="打开原报告第 10 页">[原文 p.10]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=11" title="打开原报告第 11 页">[原文 p.11]</a> Full 为完整 CSA2 路径，仍采用 Top-K 稀疏读取。构造与共享逻辑：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L653" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L653-679]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L722" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L722-763]</a>。</p>
+</section>
+
+<section class="folio" id="layer-layout">
+<div class="chapter">04 / CSA2 · LAYER SCHEDULE</div>
+<h2>40 层只保留 4 份独立的全局 KV</h2>
+<p>以下统一使用 <strong>0-based 层号</strong>，与配置中的索引口径一致。F = Full，I = Reindex，R = Reuse，S = 纯 SWA。</p>
+<h3>因果编码器：0-19</h3>
+<div class="layer-map"><span class="swa">00<br>S</span><span class="swa">01<br>S</span><span class="full">02<br>F</span><span class="">03<br>R</span><span class="">04<br>R</span><span class="">05<br>R</span><span class="">06<br>R</span><span class="">07<br>R</span><span class="full">08<br>F</span><span class="">09<br>R</span><span class="">10<br>R</span><span class="">11<br>R</span><span class="">12<br>R</span><span class="">13<br>R</span><span class="full">14<br>F</span><span class="">15<br>R</span><span class="">16<br>R</span><span class="">17<br>R</span><span class="">18<br>R</span><span class="">19<br>R</span></div>
+<h3>解码器：20-39</h3>
+<div class="layer-map"><span class="full">20<br>F</span><span class="">21<br>R</span><span class="">22<br>R</span><span class="">23<br>R</span><span class="reindex">24<br>I</span><span class="">25<br>R</span><span class="">26<br>R</span><span class="">27<br>R</span><span class="reindex">28<br>I</span><span class="">29<br>R</span><span class="">30<br>R</span><span class="">31<br>R</span><span class="reindex">32<br>I</span><span class="">33<br>R</span><span class="">34<br>R</span><span class="">35<br>R</span><span class="reindex">36<br>I</span><span class="">37<br>R</span><span class="">38<br>R</span><span class="">39<br>R</span></div>
+<div class="table-wrap"><table><thead><tr><th>范围</th><th>配置方式</th><th>缓存与检索</th></tr></thead><tbody>
+<tr><td>0-1</td><td>2 层纯 SWA</td><td>不生成全局 KV</td></tr>
+<tr><td>2-19</td><td>3 组：1 Full + 5 Reuse</td><td>每组一份缓存；压缩率 2；每组一次检索</td></tr>
+<tr><td>20-23</td><td>1 Full + 3 Reuse</td><td>从编码器最终输出生成 decoder 全局 KV；压缩率 1</td></tr>
+<tr><td>24-39</td><td>4 组：1 Reindex + 3 Reuse</td><td>继续共享第 20 层缓存；每组更新一次 Top-K</td></tr>
+</tbody></table></div>
+<p>据此逐层统计：<strong>2 层纯 SWA、4 层 Full、4 层 Reindex、30 层 Reuse</strong>。8 层会生成新的稀疏索引，但只有 4 层创建独立的 main KV 与 indexer K。所有 40 层的局部 SWA 状态则仍按层存在。</p>
+<div class="insight">这一区分解释了两类收益：<strong>少保留缓存</strong>由 4 个 Full 层决定；<strong>少做路由</strong>由 8 个产生索引的层决定。解码器再通过候选池降低其中 4 个 Reindex 的扫描量。</div>
+<p class="source">配置来源：报告 §4.2.1，p.21-22。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=21" title="打开原报告第 21 页">[原文 p.21]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=22" title="打开原报告第 22 页">[原文 p.22]</a> 模式计数为本文按配置逐层枚举的结果。</p>
+</section>
+<section class="folio" id="shared-runtime" data-after="layer-layout">
+<div class="chapter">04 / CODE WALKTHROUGH · CROSS-LAYER STATE</div>
+<h2>从第 20 层走到第 25 层：四个共享变量怎样更新</h2>
+<p><code>SharedAttentionRuntime</code> 保存四类对象：全局 <code>compress_kv</code>、索引器 <code>index_k</code>、本轮 <code>topk_idxs</code> 和候选池 <code>candidates</code>。各层按顺序运行，生产者先写入，消费者随后读取。</p>
+<div class="table-wrap"><table><thead><tr><th>层</th><th>共享状态操作</th><th>当前层自己的计算</th></tr></thead><tbody>
+<tr><td>20 / Full</td><td>生成 decoder 全局 KV 与 indexer K；选 Top-512，建立候选池</td><td>主 query、SWA、主 attention、MoE</td></tr>
+<tr><td>21-23 / Reuse</td><td>读取第 20 层缓存与 Top-512</td><td>各层重新计算主 query、SWA、attention 与 MoE</td></tr>
+<tr><td>24 / Reindex</td><td>沿用第 20 层 KV/K 与候选池；用新 indexer query 更新 Top-512</td><td>重新选择读取位置，并计算当前层输出</td></tr>
+<tr><td>25 / Reuse</td><td>KV/K 仍来自第 20 层；Top-512 改为第 24 层结果</td><td>用自己的 query 在新清单上读取</td></tr>
+</tbody></table></div>
+<pre><code>if layer_id in kv_source_layers:
+    shared.kv, shared.index_k = build_cache(x)
+if layer_id in index_source_layers:
+    shared.topk = select_positions(x, shared.index_k)
+y = attend(current_query(x), current_swa(x),
+           shared.kv, shared.topk)</code></pre>
+<p>配置通过两个集合表达这套分工：<code>kv_source_layers=[2,8,14,20]</code> 决定四份历史内容；<code>index_source_layers</code> 再加入 24、28、32、36，决定哪些层有权改写读取清单。两组集合之差恰好是 Reindex 层。</p>
+<p>在主干中，每层 attention 和 FFN 都读取当前 hidden state。共享只减少反复生成的历史缓存及位置选择，深层的当前 token 表示仍逐层演化。</p>
+<p class="source"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L653" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L653-661]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L722" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L722-763]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L1166" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L1166-1180]</a>。变量名按官方实现缩写；程序按同一序列依次执行各层。</p>
+</section>
+
+<section class="folio" id="hierarchical">
+<div class="chapter">04 / CSA2 · HIERARCHICAL INDEXER</div>
+<h2>先确定搜索区域，再让深层各自精排</h2>
+<figure><a href="../../../assets/deepseek-v4.1/figure-5.png" title="查看原图"><img src="../../../assets/deepseek-v4.1/figure-5.png" alt="原报告 Figure 5：首个Full层建立候选池，后续Reindex只在池内重排"></a><figcaption>原报告 Figure 5，p.11。首个解码器 Full 层既产生自己的 Top-512，也构造更大的共享候选池。后续 Reindex 层可以从池中选择不同的 512 个位置。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=11" title="打开原报告第 11 页">[原文 p.11]</a></figcaption></figure>
+<p>保留 8 个索引器后，每次仍扫描全部历史也很贵。V4.1 在<strong>解码器</strong>中引入分层稀疏索引：第一个 Full 层做完整搜索，后续 Reindex 只搜索它挑出的区域。</p>
+<ol><li>首个 Full 层对全部因果可见位置打分，选出本层实际读取的 <strong>Top-512</strong>。</li><li>把位置按连续 8 个组成块，用<strong>块内最高分</strong>代表块分数。</li><li>选 Top-2,048 个块，展开为最多 <strong>16,384 个候选位置</strong>。</li><li>后续 4 个 Reindex 用各自的 indexer query，在这个池内重新选 Top-512；Reuse 继续沿用最近的选择。</li></ol>
+<p>候选池规定“在哪里找”，Top-512 决定“最终读哪些”。两者相差 32 倍，为深层重新选择保留余量。每个 query 都得到自己的候选池；当前输入和位置变化时，候选池也随之变化。</p>
+<p>官方 <code>select_candidate_blocks</code> 还固定保留含最新可见位置的块。用四个块、保留两个块的缩小例子说明：块最高分为 [9,8,2,1]，最新位置在第 4 块，则将其分数提升后选中第 1、4 块。近期信息由此保留在深层的候选区域。</p>
+<p class="source">依据：报告 §2.3.2、§4.2.1。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=11" title="打开原报告第 11 页">[原文 p.11]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=12" title="打开原报告第 12 页">[原文 p.12]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=22" title="打开原报告第 22 页">[原文 p.22]</a> 候选块代码：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L583" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L583-610]</a>。HISA 为报告引用的相关分层索引工作：<a href="#ref-hisa" title="HISA: Efficient Hierarchical Indexing for Fine-Grained Sparse Attention">[9]</a>。</p>
+</section>
+
+<section class="folio" id="hierarchical-code">
+<div class="chapter">04 / CSA2 · COMPUTE ACCOUNTING</div>
+<h2>分层索引的扫描量：从整段历史到候选区域</h2>
+<pre><code># 单个 query 的解释性流程；先施加 causal mask
+scores = first_indexer(q_first, all_indexer_k)
+selected = topk(scores, 512)
+block_scores = scores.reshape(-1, 8).max(axis=-1)
+pool = expand_positions(topk(block_scores, 2048), block_size=8)
+
+for layer in decoder_layers_after_first:
+    if layer.mode == "Reindex":
+        local_scores = layer.indexer(layer.index_q, indexer_k[pool])
+        selected = pool[topk(local_scores, 512)]
+    output = layer.attention(layer.main_q,
+                             main_kv[selected], layer.local_swa)</code></pre>
+<p class="code-caption">按报告有界扫描路径重写。官方可读实现用“先全量打分，再施加候选掩码”表达同一选择范围，详见文末实现对照。</p>
+<p>在长度 <i>N</i> 的 decode 单步中，单看解码器 5 次索引器打分的候选条目数量，可从 5N 近似降到 <strong>N + 4 × min(N, 16,384)</strong>。若 N = 1,000,000，这一部分扫描量减少约 78.7%。</p>
+<p>再计入编码器 3 个压缩率为 2 的 Full 层，在 N ≥ 16,384 时，总扫描条目近似从 6.5N 降为 <strong>2.5N + 65,536</strong>；N = 1,000,000 时减少约 60.5%。这里统计索引器点积覆盖的条目数，端到端成本还包括 Top-K、主注意力和 FFN。</p>
+<h3>训练适配为何必要</h3>
+<p>首层决定哪些信息能进入后续检索范围。报告在<strong>后训练阶段</strong>加入同样的候选限制，使首层筛选与深层读取共同适应这一分工。候选池大小由此成为质量与扫描成本之间的重要设计参数。</p>
+<div class="insight">从公式看，随上下文增长的部分集中在编码器 Full 和首个解码器 Full；后续 4 个 Reindex 的候选读取量具有固定上界。两部分共同决定整模型的长上下文成本曲线。</div>
+<p class="source">机制：报告 §2.3.2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=12" title="打开原报告第 12 页">[原文 p.12]</a> 扫描量比例为本文据层配置推算。稳健性讨论见报告 §6。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=37" title="打开原报告第 37 页">[原文 p.37]</a></p>
+</section>
+
+<section class="folio" id="mhc">
+<div class="chapter">05 / SINGLE-PASS mHC</div>
+<h2>移动一个系数的依赖，省下一次残差遍历</h2>
+<p>mHC 在相邻计算块之间保留 <i>n</i> 条残差流。V4.1 取 <i>n</i> = 4；对一个 token，状态是 X<sub>ℓ</sub> ∈ ℝ<sup>4×d</sup>。A 把多流混合成块输入，B 混合残差流，C 把块输出写回多流。</p>
+<div class="formula"><span class="eqline">原 mHC：X<sub>ℓ+1</sub> = B<sub>ℓ</sub>X<sub>ℓ</sub> + C<sub>ℓ</sub>F<sub>ℓ</sub>(A<sub>ℓ</sub>X<sub>ℓ</sub>)</span><span class="eqline">(A<sub>ℓ</sub>, B<sub>ℓ</sub>, C<sub>ℓ</sub>) = H(X<sub>ℓ</sub>)</span><span class="label">报告 Eq. (2)。H 包含归一化与投影，系数随 token 变化。</span></div>
+<p>旧路径要先计算完整 X<sub>ℓ</sub>，再跨全部 hidden 通道归约，才能得到 A<sub>ℓ</sub>；拿到 A 后又得读一遍 X 来算输入混合。即使把残差更新与系数统计融合，这次额外读取仍由数据依赖决定。</p>
+<h3>Single-Pass 的关键改动</h3>
+<div class="formula">X<sub>ℓ+1</sub> = B<sub>ℓ</sub>X<sub>ℓ</sub> + C<sub>ℓ</sub>F<sub>ℓ</sub>(A<sub>ℓ−1</sub>X<sub>ℓ</sub>)<span class="label">报告 Eq. (6)：当前块使用前一块已产生的输入混合系数 A<sub>ℓ−1</sub>。</span></div>
+<p>由于 A<sub>ℓ−1</sub> 已知，kernel 在算出一块 X<sub>ℓ</sub> tile 时，就能立即计算输入混合，同时累计预测下一组系数所需的投影与平方和，不再等待全部 hidden 归约结束后重新读取残差。</p>
+<div class="table-wrap"><table><thead><tr><th>实现</th><th>激活读写量</th><th>n = 4</th></tr></thead><tbody><tr><td>原多 kernel 路径，含 pre-norm</td><td>(4n + 4)d</td><td>20d</td></tr><tr><td>不改变语义的双遍历融合</td><td>(3n + 2)d</td><td>14d</td></tr><tr><td>Single-Pass + Mega-mHC</td><td>(2n + 2)d</td><td>10d</td></tr></tbody></table></div>
+<p>收益落在<strong>残差变换的激活访存量</strong>：从 20d 降到 10d。预训练采用已有多 kernel 路径学习新的系数依赖；部署再用包含 pre-norm 和 FP8 转换的 Mega-mHC 将这一依赖转化为融合收益。</p>
+<p class="source">报告 §2.4.1，Eq. (2)-(6)。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=12" title="打开原报告第 12 页">[原文 p.12]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=13" title="打开原报告第 13 页">[原文 p.13]</a> 明确改造自：<a href="#ref-mhc" title="mHC: Manifold-Constrained Hyper-Connections">[11]</a>。</p>
+</section>
+<section class="folio" id="mhc-code" data-after="mhc">
+<div class="chapter">05 / CODE WALKTHROUGH · RESIDUAL STREAMS</div>
+<h2>mHC 的四条流：合成一个输入，再分配一次输出</h2>
+<p>普通残差连接保存一个 d 维向量，并加上子层输出。mHC 为每个 token 保存四个这样的向量：<code>X=[x0,x1,x2,x3]</code>，整体形状为 <code>[B,S,4,5120]</code>。attention 和 MoE 仍各接收一个 5120 维向量。</p>
+<div class="table-wrap"><table><thead><tr><th>操作</th><th>系数形状（每 token）</th><th>具体含义</th></tr></thead><tbody>
+<tr><td><code>hc_pre</code></td><td>4</td><td>四个系数加权合并四条流，得到当前子层输入</td></tr>
+<tr><td><code>hc_post</code> 中的 post</td><td>4</td><td>将一个子层输出按不同强度写回四条流</td></tr>
+<tr><td><code>hc_post</code> 中的 comb</td><td>4×4</td><td>每条新残差流从四条旧流接收多少信息</td></tr>
+</tbody></table></div>
+<p>例如输入系数为 [0.1,0.2,0.3,0.4] 时，子层接收 0.1x0+0.2x1+0.3x2+0.4x3。计算结果随后与经过 4×4 混合的旧残差相加，重新形成四条流。系数由当前 token 表示产生，comb 经 Sinkhorn 迭代约束行列和。</p>
+<h3>Single-Pass 在源码中的接力顺序</h3>
+<pre><code>attn_pre, attn_post, attn_comb = mixes(X)
+attn_input = norm(hc_pre(X, incoming_pre))
+X = hc_post(attention(attn_input), X, attn_post, attn_comb)
+ffn_pre, ffn_post, ffn_comb = mixes(X)
+ffn_input = norm(hc_pre(X, attn_pre))
+X = hc_post(moe(ffn_input), X, ffn_post, ffn_comb)
+return X, ffn_pre   # 交给下一层 attention</code></pre>
+<p>attention 的输入系数从上一层 FFN 接过来；本层生成的 attn_pre 留给 FFN，ffn_pre 留给下一层。于是输入混合可以在状态到达时立即进行，为单遍历融合创造条件。这里“一块”指 attention 或 FFN 子层，40 个 Transformer 层对应 80 个此类子层。</p>
+<p class="source"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L907" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L907-994]</a>。四个输入系数为示例；报告的 Single-Pass 访存推导见 §2.4.1。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=12" title="打开原报告第 12 页">[原文 p.12]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=13" title="打开原报告第 13 页">[原文 p.13]</a></p>
+</section>
+
+<section class="folio" id="engram">
+<div class="chapter">06 / ENGRAM · CONDITIONAL MEMORY</div>
+<h2>196B 条件记忆：按输入寻址，按上下文使用</h2>
+<p>Engram 把部分局部模式知识放进巨型可训练表，让主干不必每次都用多层计算重新识别这些模式。它的查表地址由 token 序列决定，而是否采纳查出的信息仍由当前上下文控制。</p>
+<ol><li><strong>Tokenizer compression：</strong>归一化 token 标识，减轻等价表面形式造成的查表冗余。</li><li><strong>构造局部 N-gram：</strong>在当前位置提取长度为 2、3、4 的连续 token 片段。</li><li><strong>多头哈希查表：</strong>每个阶数用 8 个不同 hash head，访问约 16M 行的表；不同素数表大小帮助分散碰撞。</li><li><strong>投影与上下文门控：</strong>将查到的 embedding 投影为记忆表示，与当前 hidden state 结合，调节写入残差分支的信息。</li></ol>
+<pre><code># 结构示意：查表地址不依赖逐层 hidden state
+memory = []
+for order in (2, 3, 4):
+    ids = compressed_token_ids[t-order+1:t+1]
+    pieces = [table[order, h][hash_h(ids)] for h in range(8)]
+    memory.append(concat(pieces))
+retrieved = project(concat(memory))
+hidden = integrate_with_context_gate(hidden, retrieved)</code></pre>
+<p class="code-caption">先展示寻址和读取两个阶段；下两页按官方代码展开精确表形状、边界处理和门控公式。</p>
+<h3>参数规模可以从表配置近似还原</h3>
+<p>每阶总 embedding 维度为 2,048，每 head 为 256 维。两模块 × 三阶 × 八头 × 约 16M 行 × 256 维 ≈ <strong>196.6B</strong>，与报告的 196B 量级一致；精确值受素数表长影响。</p>
+<p>V4.1 明确沿用原 Engram 的大部分设计，删除短因果卷积，并更换表的优化方式。表和 K/V 投影采用 FP8。确定性地址允许 host memory 提前发起 RDMA 预取，与主干计算重叠；但 RL rollout 中报告将表保留在 GPU，缓解主机内存碎片问题。</p>
+<p class="source">报告 §2.4.2、§3.1.3。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=13" title="打开原报告第 13 页">[原文 p.13]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=18" title="打开原报告第 18 页">[原文 p.18]</a> 明确上游：<a href="#ref-engram" title="Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models">[12]</a>。Engram 的表项通过模型训练学习，随后按输入 token 寻址。</p>
+</section>
+<section class="folio" id="engram-address" data-after="engram">
+<div class="chapter">06 / CODE WALKTHROUGH · ADDRESSING</div>
+<h2>Engram 查表：从三个短片段得到 6144 维记忆</h2>
+<p>设当前位置附近的压缩 token ID 为 [a,b,c,d]，当前 token 为 d。模块分别构造 [c,d]、[b,c,d]、[a,b,c,d] 三个 n-gram。每个片段使用 8 个哈希头，因此一共查询 <strong>24 行，每行 256 维</strong>。</p>
+<div class="formula">3 个阶数 × 8 个 head × 256 维 = 6144 维 / token / 模块</div>
+<h3>Tokenizer compression 合并表面形式相近的 ID</h3>
+<p>代码先对解码后的单 token 文本做 Unicode 归一化、去音调、小写化及空白处理，将等价结果映射到同一个压缩 ID。例如能够分别解码成 “ The”“the”“THE” 的 token 可归到同一形式。对于不完整 UTF-8 字节 token，代码保留原始 token 表达。配置给出的压缩词表大小为 99,092。</p>
+<h3>多头哈希如何定位到不同表区</h3>
+<p>每层先为不同回看距离生成确定性的乘数；将 token ID 乘以乘数后逐步 XOR，构成各阶 n-gram 的哈希值。每个 head 再对自己的素数表长取模，并加上该表区的起始偏移，得到大表中的行号。</p>
+<pre><code>compressed_ids = [d,c,b,a]  # 从当前位置向前回看
+products = compressed_ids * layer_multipliers
+rolling = products[0]
+for order in (2, 3, 4):
+    rolling = rolling XOR products[order-1]
+    rows[order] = rolling % head_primes[order] + head_offsets[order]
+memory = lookup(rows).reshape(6144)</code></pre>
+<p>两层表的精确行数是 384,006,168 和 384,016,682，乘 256 后合计 <strong>196,613,849,600 个表参数</strong>，约 196.614B。其地址由输入 ID 提前确定，给通信预取留下时间；取回后的使用强度交给下一页的上下文门控。</p>
+<p class="source"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/engram.py#L17" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/engram.py · L17-61]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/engram.py#L64" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/engram.py · L64-126]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/engram.py#L159" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/engram.py · L159-184]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/config.json#L130" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[config.json · L130-144]</a>。表参数计算只计查找表；投影、门控及缩放元数据另计。</p>
+</section>
+<section class="folio" id="engram-gate" data-after="engram-address">
+<div class="chapter">06 / CODE WALKTHROUGH · CONTEXT GATE</div>
+<h2>查到同一份记忆，四条残差流可以采用不同强度</h2>
+<p><code>Engram.wkv</code> 将 6144 维查表结果投影成 <strong>四个 key 和一个共享 value</strong>。每个 key、value 都是 5120 维：四个 key 分别与当前 token 的四条 mHC 残差流比较，共享 value 承载待写入内容。</p>
+<div class="table-wrap"><table><thead><tr><th>对象</th><th>单 token 形状</th><th>角色</th></tr></thead><tbody><tr><td>memory</td><td>6144</td><td>局部 n-gram 查表结果</td></tr><tr><td>key</td><td>4×5120</td><td>为每条残差流生成一个匹配目标</td></tr><tr><td>value</td><td>5120</td><td>四条流共同读取的记忆内容</td></tr><tr><td>gate</td><td>4</td><td>每条流一个写入强度</td></tr></tbody></table></div>
+<div class="formula"><span class="eqline">z<sub>r</sub> = ⟨RMSNorm<sub>q</sub>(X<sub>r</sub>), RMSNorm<sub>k</sub>(K<sub>r</sub>)⟩ / √5120</span><span class="eqline">g<sub>r</sub> = sigmoid[copysign(√max(|z<sub>r</sub>|, 10<sup>−6</sup>), z<sub>r</sub>)]</span><span class="eqline">X′<sub>r</sub> = X<sub>r</sub> + g<sub>r</sub> · V，&nbsp; r = 0,1,2,3</span><span class="label">RMSNorm 含学习到的 q_weight、k_weight。copysign 将根号结果取为 z 的符号，signed sqrt 平缓较大点积后再送入 sigmoid。</span></div>
+<p>这条路径将两种信息合在一起：局部片段决定取回哪份记忆，更广上下文决定这份记忆写入多少。同样的 n-gram 出现在不同语境、不同深度时，门值可以变化。</p>
+<p>图片位置将门关闭；哈希状态遇到图片跨度时停止继续向前构造 n-gram。文本前后的两段片语因此保留各自边界。参考实现使用 FP8 行分片表，查表后反量化并合并各 rank 的结果。</p>
+<p class="source">门控及表读取：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L296" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L296-365]</a>；图像边界：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/engram.py#L129" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/engram.py · L129-184]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L1249" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L1249-1252]</a>。此处 key/value 是 Engram 的匹配与内容投影。</p>
+</section>
+
+<section class="folio" id="dspark">
+<div class="chapter">07 / DSPARK · SPECULATIVE DECODING</div>
+<h2>草稿并行生成，验证长度按负载决定</h2>
+<p>投机解码由小 drafter 先提出多个 token，再让主模型批量验证。较长草稿带来更多潜在接受 token，也增加后缀被拒绝后的无效验证。高并发下，验证 batch 容量使这项取舍更为明显。</p>
+<h3>V4.1 中的 DSpark 由三部分配合</h3>
+<div class="grid2"><div class="card"><h3>并行草稿主干</h3><p>3 个 Transformer blocks，SWA = 128。一次前向同时生成 5 个草稿位置的基础 logits。</p></div><div class="card"><h3>轻量 Markov head</h3><p>在草稿 token 之间建立依赖，缓解纯并行预测忽略块内关系导致的后缀质量下降。</p></div></div>
+<p>第三部分是<strong>confidence head + 调度器</strong>。confidence head 预测各位置条件接受概率，调度器结合这些预测与当前引擎的吞吐曲线，为每个请求决定本轮值得验证多长。</p>
+<div class="formula">P(前 j 个都被接受) = ∏<sub>i=1…j</sub> P(第 i 个被接受 | 之前均被接受)<span class="label">前缀存活概率的链式分解；调度器还要考虑不同验证长度的系统开销。</span></div>
+<p>例如，模型可以一次给出 5 个草稿，但高负载下只验证较可靠的短前缀。优化目标因而从“让平均接受长度尽可能长”扩展为“在当前并发下提高系统总 token 吞吐”。</p>
+<h3>草稿训练分两阶段跟随主模型</h3>
+<p>主干预训练完成后，先冻结主干、单独训练 DSpark。进入后训练后，两者继续学习；DSpark 的损失在主干特征入口 stop-gradient，主干由自身目标更新，草稿网络追随不断变化的策略模型。</p>
+<div class="note">上游 DSpark 的 V4 线上实验报告：相同吞吐下，相较 MTP-1，单用户生成速度提升 60%-85%。V4.1 报告确认将该方法用于服务、RL 与 OPD rollout；这组速度数值采用上游 V4 实验口径。</div>
+<p class="source">报告 §2.4.3。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=13" title="打开原报告第 13 页">[原文 p.13]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=14" title="打开原报告第 14 页">[原文 p.14]</a> 直接采用：<a href="#ref-dspark" title="DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation">[13]</a>；MTP 背景：<a href="#ref-v3" title="DeepSeek-V3 Technical Report">[3]</a>。</p>
+</section>
+<section class="folio" id="dspark-code" data-after="dspark">
+<div class="chapter">07 / CODE WALKTHROUGH · DRAFT GENERATION</div>
+<h2>DSpark 一轮：重计算并行做，块内依赖轻量补</h2>
+<p>配置将主干第 37、38、39 层选为特征来源。参考代码在这些层入口对四条残差流取均值，拼成 3×5120 = 15,360 维，再投影、归一化到 5120 维，作为草稿网络可读取的主干信息。</p>
+<ol><li><strong>准备五个位置：</strong>第一个槽放入已知 token y0，后四个放 noise token；查 embedding 后展开成四条残差流。</li><li><strong>运行三层草稿网络：</strong>用 SWA 读取近期主干信息，一次得到五个位置的 hidden state 和基础 logits。</li><li><strong>逐位置补 Markov 偏置：</strong>将上一个 token 映射为 256 维 embedding，再投到词表，加入当前位置的基础 logits，随后采样。</li><li><strong>输出置信度分数：</strong>将当前位置 hidden 与相应 Markov embedding 拼接，交给线性 confidence head。</li></ol>
+<pre><code>base_logits = head(draft_hidden)      # [B,5,vocab]
+previous = y0
+for i in range(5):
+    markov_embed = token_embed_256(previous)
+    logits_i = base_logits[:,i] + markov_head(markov_embed)
+    draft[i] = sample(logits_i)
+    confidence[i] = confidence_head(hidden[:,i], markov_embed)
+    previous = draft[i]</code></pre>
+<p>三层 Transformer 的大部分工作同时覆盖五个位置；随后五次小型 Markov 修正让后面的草稿感知前面采到的 token。模型由此兼顾一次前向的并行性和块内的连续关系。</p>
+<p>DSpark 每层配置 128 个路由专家、每 token 激活 3 个，另有共享专家。它与主干共享 token embedding 和输出 head；checkpoint 使用 <code>mtp.*</code> 命名空间保存这些草稿模块。</p>
+<p class="source"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L1077" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L1077-1156]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L1207" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L1207-1213]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L1264" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L1264-1282]</a>。代码输出每位置 confidence 分数；报告的负载感知验证调度见 §2.4.3 与文末实现对照。</p>
+</section>
+
+<section class="folio" id="fp4">
+<div class="chapter">08 / KV PRECISION</div>
+<h2>主 KV 用 FP4，索引器与滑窗分别处理</h2>
+<div class="table-wrap"><table><thead><tr><th>对象</th><th>格式</th><th>设计目的</th></tr></thead><tbody><tr><td>主 KV</td><td>E2M1 数值 + 每 16 通道一个 E4M3 scale；无二级全局 scale</td><td>降低存储；读出后反量化供 attention 使用</td></tr><tr><td>Indexer Q/K</td><td>OCP MXFP4</td><td>压缩索引缓存，并利用原生低精度矩阵乘</td></tr><tr><td>各层 SWA KV</td><td>FP8</td><td>局部状态对量化更敏感，保留较高精度</td></tr></tbody></table></div>
+<p>主 KV 沿用 NVFP4 的 E2M1 数值与 E4M3 小块缩放，省去二级 global scale。缓存先以该格式保存历史，读取时反量化，再交给 attention 计算；存储格式因此可以按精度与容量需求选择。</p>
+<h3>为什么可以省掉全局 scale？</h3>
+<p>格式最大幅度为 448 × 6 = 2,688。报告中 KV 的 RMSNorm 权重最大幅度约为 1；512 维 latent 经归一化后，其 L2 范数约受 √512 ≈ 22.6 约束。RoPE 是旋转，保持这一范数，因此单通道幅度也不会超过该范数界；训练中实际观察到的最大幅度约为 10。</p>
+<p>这组范围为省去额外 global scale 提供了依据。剩余的主要变化来自较粗数值档位的舍入，报告通过<strong>后训练 QAT</strong>让模型适应。</p>
+<div class="formula">512 通道主 KV：512 × 4/8 + (512/16) × 1 = 288 bytes<span class="label">256 bytes 数值 + 32 bytes 缩放因子，平均 4.5 bits/channel。</span></div>
+<p>量化发生在 RoPE 之后，RoPE 与非 RoPE 分量采用同一格式。报告测试过旋转前量化，质量仅有小幅好处，却增加 decode 开销，最终采用旋转后量化。</p>
+<p class="source">报告 §2.4.4。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=14" title="打开原报告第 14 页">[原文 p.14]</a> 格式来源与差异：<a href="#ref-nvfp4" title="Introducing NVFP4 for Efficient and Accurate Low-Precision Inference">[16]</a>。索引器 MX 格式背景：<a href="#ref-mx" title="Microscaling Data Formats for Deep Learning">[17]</a>。</p>
+</section>
+<section class="folio" id="fp4-example" data-after="fp4">
+<div class="chapter">08 / CODE WALKTHROUGH · QUANTIZATION</div>
+<h2>FP4 的一次往返：缩放、舍入、还原</h2>
+<p>FP4 只有很少的可表示数值。E2M1 的正数档位包括 0、0.5、1、1.5、2、3、4、6。每 16 通道共享一个 scale，先将这一组的数值缩到这些档位附近，再舍入保存。</p>
+<pre><code>amax = max(abs(group))              # 一个16通道组
+scale = round_to_E4M3(max(amax, minimum) / 6)
+q = round_to_E2M1(clamp(group / scale, -6, 6))
+restored = q * scale</code></pre>
+<p>举例：若组内最大绝对值为 6，scale 为 1，那么 1.2 会舍入到 1，3.7 会舍入到 4；还原值分别为 1 和 4。scale 保存组的量级，FP4 保存组内较粗的相对数值。</p>
+<h3>训练怎样适应这样的历史表示</h3>
+<p>报告在后训练引入主 KV 的量化感知训练（QAT）：让后续注意力在前向中接触经过低精度舍入的缓存，损失据此更新模型，使其学会在有限精度下预测。主 KV 的归一化约束提供足够动态范围，QAT 进一步处理舍入误差对任务的影响。</p>
+<h3>在参考代码中定位这条路径</h3>
+<p><code>_compress_kv</code> 先旋转 latent，再调用 <code>fp4_act_quant(latent,16,True,scale_dtype=E4M3)</code>。这个调用的 <code>True</code> 表示将还原值写回原张量，便于后面的 BF16 attention 直接读取。</p>
+<p>正式打包缓存可以保存 q 与 scale，以每条主 KV 288 bytes 计账；参考实现保存数值往返后的 BF16 张量。两者使用同类低精度舍入规则，并承担各自的存储与执行角色。文末给出统一对照表。</p>
+<p class="source"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L758" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L758-761]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/kernel.py#L127" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/kernel.py · L127-204]</a>。数值例子用于说明格式；QAT 训练流程依据报告 §2.4.4。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=14" title="打开原报告第 14 页">[原文 p.14]</a></p>
+</section>
+
+<section class="folio" id="cache-accounting">
+<div class="chapter">08 / KV PRECISION · 890 BYTES</div>
+<h2>890 bytes/token 的缓存账本</h2>
+<p>报告给出的 890 bytes 是<strong>每个原始 token 对打包全局 KV 的摊销占用</strong>，计入主 KV 与 indexer K。各层 SWA、权重、激活、临时 workspace 和物理分配开销另计。</p>
+<div class="table-wrap"><table><thead><tr><th>一条独立全局记录</th><th>计算</th><th class="num">字节</th></tr></thead><tbody><tr><td>512 维主 KV</td><td>256 数值 + 32 个 8-bit scale</td><td class="num">288</td></tr><tr><td>128 维 indexer K（MXFP4）</td><td>64 数值 + 4 个块 scale</td><td class="num">68</td></tr><tr><td>合计</td><td>一套 main KV + indexer K</td><td class="num">356</td></tr></tbody></table></div>
+<p>编码器 3 个 Full 层的压缩率为 2，每个原始 token 各贡献半条记录；解码器 1 个 Full 层压缩率为 1，每 token 贡献一条记录。于是：</p>
+<div class="formula">(3 × 1/2 + 1 × 1) × (288 + 68) = <strong>890 bytes/token</strong><span class="label">本文按报告维度、层配置与 MXFP4 每 32 元素缩放块推导，与报告总数一致；忽略尾块及物理布局开销。</span></div>
+<p>64 个主 query head 读取同一份 512 维紧凑记录；在参考 attention 中，这个向量同时参与匹配和内容聚合。因此账本按共享记录本身计数。</p>
+<h3>1M 上下文在这个口径下意味着什么？</h3>
+<p>若 1M 按 1,000,000 token 计算，全局 KV 约为 <strong>890MB（0.829GiB）/序列</strong>；采用发布配置的 1,048,576 token 时，约为 890MiB。完整显存预算还要为权重、并发序列、缓存副本和运行状态预留空间。</p>
+<p>相较 V4-Flash 约缩小到 1/4，体现了层共享与精度降低的共同效果。在缓存容量受限的服务中，这项压缩直接为更多并发序列释放空间。</p>
+<p class="source">报告摘要、§2.4.4、§4.2.1。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=1" title="打开原报告第 1 页">[原文 p.1]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=14" title="打开原报告第 14 页">[原文 p.14]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=21" title="打开原报告第 21 页">[原文 p.21]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=22" title="打开原报告第 22 页">[原文 p.22]</a> 数值展开和单位换算为本文推算。</p>
+</section>
+
+<section class="folio" id="optimizer">
+<div class="chapter">09 / OPTIMIZATION · HEAD-WISE MUON</div>
+<h2>优化器按参数的结构分工</h2>
+<p>架构增加了大规模条件记忆，也强化了多头 query 的差异。V4.1 按参数结构分配更新规则，分别处理普通矩阵、注意力头、巨型表和非矩阵参数。</p>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>更新方式</th><th>权重衰减</th></tr></thead><tbody><tr><td>主干线性矩阵、Engram 投影、视觉-语言投影</td><td>Muon + Nesterov</td><td>0.1</td></tr><tr><td>Query / Key 权重</td><td>head-wise Muon</td><td>按 Muon 配置</td></tr><tr><td>Engram 表、token embedding、prediction head</td><td>动量 + Sinkhorn balancing</td><td>不使用</td></tr><tr><td>RMSNorm 权重</td><td>AdamW</td><td>使用</td></tr><tr><td>偏置、缩放因子等</td><td>AdamW</td><td>不使用</td></tr></tbody></table></div>
+<h3>Head-wise：按头组织权重更新</h3>
+<p>把多个头的投影堆叠成一个大矩阵后，普通 Muon 会对整个矩阵的动量做矩阵预条件化/近似正交化。不同头共同参与这个变换，更新之间会被耦合。head-wise Muon 先按头拆开逻辑矩阵，再分别计算更新，使每个头有自己的预条件器。</p>
+<pre><code># 示意：矩阵方向依框架而异，H 表示逻辑 head 数
+momentum = momentum.reshape(H, head_dim, input_dim)
+for h in range(H):
+    update[h] = muon_transform(momentum[h])
+weight -= lr * rescale(update.reshape_as(weight))</code></pre>
+<p>不同 attention head 的梯度结构与尺度存在差异，分头处理为它们提供各自的更新变换。报告观察到该策略优于 vanilla Muon，并引用 GLM-5 与 Kimi K3 的同类经验结果作为支持。</p>
+<p>主干 Muon 的 momentum 为 0.95，更新 RMS 对齐到 0.18 以沿用 AdamW 学习率量级；AdamW 使用 β₁ = 0.9、β₂ = 0.95、ε = 10<sup>−20</sup>。</p>
+<p class="source">报告 §2.5、§4.2.2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=14" title="打开原报告第 14 页">[原文 p.14]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=15" title="打开原报告第 15 页">[原文 p.15]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=22" title="打开原报告第 22 页">[原文 p.22]</a> Muon 原始项目 <a href="#ref-muon" title="Muon: An optimizer for hidden layers in neural networks">[18]</a>、规模化方法 <a href="#ref-moonlight" title="Muon is Scalable for LLM Training">[19]</a>；相关验证 <a href="#ref-glm5" title="GLM-5: from Vibe Coding to Agentic Engineering">[21]</a> <a href="#ref-k3" title="Kimi K3: Open Frontier Intelligence">[22]</a>。</p>
+</section>
+
+<section class="folio" id="sinkhorn">
+<div class="chapter">09 / OPTIMIZATION · EMBEDDING TABLES</div>
+<h2>Sinkhorn 更新：同时均衡 token 行与特征列</h2>
+<p>Engram 的 196B 参数大多是表。Adam 要为每个参数维护一阶、二阶状态，额外存储非常可观。V4.1 对 Engram、词嵌入和输出头改用<strong>一个动量缓冲区 + 行列交替归一化</strong>，去掉逐参数二阶状态。</p>
+<p>设矩阵 W ∈ ℝ<sup>m×n</sup>，m 是表行数/词表大小，n 是 hidden dimension。一行对应一个 token 或 N-gram 身份，一列对应一个特征。行归一化平衡身份之间的更新，列归一化平衡特征之间的更新，交替处理两轴兼顾这两种尺度。</p>
+<pre><code># 根据报告 Algorithm 1 教学重写
+M = beta * M + (1 - beta) * G
+U = beta * M + (1 - beta) * G       # Nesterov 方向
+rho = l2_norm(U, axis=1)
+U[rho &lt;= 1e-3 * mean(rho)] = 0     # 不把近零行放大
+for k in range(11):
+    axis = 1 if k % 2 == 0 else 0  # 行、列交替，最后为行
+    U = U / (l2_norm(U, axis=axis, keepdims=True) + 1e-20)
+delta = sqrt(n) * U
+W = W - (0.18 * lr) * delta        # 无 weight decay</code></pre>
+<p>最后乘 √n，把单位行 L2 范数转成单位行 RMS。迭代试图让行、列 RMS 都接近 1；有限次迭代及被 mask 的行会影响精确程度。β = 0.95，归一化次数 K = 11，Engram 的学习率再按报告放大 5 倍。</p>
+<h3>来源与新适用对象</h3>
+<p>报告明确指出，SinkGD 已把 Sinkhorn balancing 用在线性层矩阵上；V4.1 将动量加这种归一化用于巨型 embedding/prediction 矩阵。其更新流程与 Muon 相近，核心矩阵变换采用行列平衡。Adafactor、Adam-mini 也利用参数轴结构，构成这一方向的相关工作。</p>
+<p>报告的工程实现将归一化累积为行列缩放向量，减少整张表的写回，并融合行归一化与列统计。作者报告了优于 Adam 的经验结果；定量归因所需材料统一列于总结部分。</p>
+<p class="source">报告 §2.5、Algorithm 1、§3.1.3、§4.2.2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=15" title="打开原报告第 15 页">[原文 p.15]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=16" title="打开原报告第 16 页">[原文 p.16]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=18" title="打开原报告第 18 页">[原文 p.18]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=22" title="打开原报告第 22 页">[原文 p.22]</a> 上游：<a href="#ref-sinkgd" title="Gradient Multi-Normalization for Stateless and Scalable LLM Training">[20]</a>。这里的 Sinkhorn 处理优化器更新矩阵，与 mHC 的残差混合约束属于不同用途。</p>
+</section>
+<section class="folio" id="optimizer-example" data-after="sinkhorn">
+<div class="chapter">09 / WORKED EXAMPLE · UPDATE GEOMETRY</div>
+<h2>优化器为什么要看懂矩阵的“行、列、头”</h2>
+<p>前向代码决定用参数计算什么；优化器决定收到梯度后怎样改变参数。以主 query 的 <code>wq_b</code> 为例，完整逻辑权重可写成 <code>[64,512,1280]</code>：64 个 head，每个把 1280 维中间表示投影到 512 维。</p>
+<h3>Head-wise Muon：让每个头独立决定更新方向</h3>
+<p>普通 Muon 把它视作 <code>[32768,1280]</code> 大矩阵处理。head-wise Muon 则分别处理 64 张 <code>[512,1280]</code> 矩阵的动量方向。一个 head 的梯度结构主要由它自己的预条件变换调整，适合不同头承担不同查询功能的情况。</p>
+<h3>Sinkhorn：用一个 2×2 例子观察两轴平衡</h3>
+<p>设经过动量处理的更新方向为 [[3,0],[0,1]]。两行的 L2 范数分别是 3、1；按行归一化后变为单位矩阵 I。此例按列归一化仍为 I，最终乘 √2，得到 Δ = [[√2,0],[0,√2]]。</p>
+<div class="formula">每行 RMS = √[( (√2)² + 0² ) / 2] = 1<span class="label">每列在本例中也具有相同 RMS。例子恰好容易平衡；实际巨型矩阵采用 11 次交替归一化。</span></div>
+<p>原先幅度相差三倍的两行得到接近的更新能量。对 embedding 来说，行对应 token 或 n-gram 身份，列对应特征通道；均衡两轴能同时约束身份间和特征间的更新尺度。</p>
+<p>只保存动量 M，并将反复的行列归一化累积为两个缩放向量，就能减少大表的优化器状态与写回。近零行提前 mask，防止极小数值被归一化放大；学习率修正 0.18 再控制最终步长。</p>
+<p class="source">权重形状对应 <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L640" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L640-642]</a>。更新算法及超参数依据报告 §2.5、Algorithm 1；该发布仓库提供推理实现。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=15" title="打开原报告第 15 页">[原文 p.15]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=16" title="打开原报告第 16 页">[原文 p.16]</a></p>
+</section>
+
+<section class="folio" id="systems">
+<div class="chapter">10 / INFRASTRUCTURE · DISTRIBUTED TRAINING</div>
+<h2>跨层共享之后，训练系统怎样保持语义</h2>
+<p>CSA2 将一次生成的内容交给多个层使用，改变了常规流水线并行的“每个 stage 只管本地层”假设。问题不只在 forward：共享状态还要跨重计算与 backward 存活，梯度最终也必须回到唯一的逻辑参数。</p>
+<h3>CSA2 的三项配套机制</h3>
+<ol><li><strong>Shadow indexers：</strong>需要使用共享 indexer 的 stage 保留可执行副本，但参数优化与 checkpoint 只有一个逻辑 owner。参数同步、梯度聚合维持一致性。</li><li><strong>扩展流水线 payload：</strong>把共享 KV、索引器表示与稀疏索引纳入原有点对点通信，并按 context parallelism 一致切分，避免无必要复制。</li><li><strong>按 micro-batch 管理状态生命周期：</strong>forward、activation recomputation、backward 共用的状态，等最后一个消费者结束才释放；源-消费者关系与物理 stage 布局解耦。</li></ol>
+<h3>Engram：按查找表的行组织并行</h3>
+<p>表按行分片到专门的 Engram parallel group，优化器状态再跨表分片的副本切分。因为查表地址只依赖输入 token，可以在当前 stage 开始处理 micro-batch 前，为整个本地 batch 提前发起查询；梯度先缓冲，等主干 backward 后统一返回 owner。</p>
+<p>FP8 值与 scale 直接送入后续 GEMM，减少格式转换。查表预取与梯度传输还分别与视觉编码器的 forward / backward 重叠。这里的收益来自数据依赖允许<strong>更早发起通信、更晚集中回收</strong>。</p>
+<h3>视觉编码器与语言模型解耦调度</h3>
+<p>视觉编码器放在 LLM 参数树之外，训练一步分为：视觉 forward → LLM forward/backward → 视觉 backward。图像处理负载平衡留在前后两段，尽量不干扰 LLM 流水线。报告将 LongCat-Flash-Omni 与 Kimi K2.5 列为这一解耦训练设计的来源。</p>
+<p class="source">报告 §3.1.1-3.1.3。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=16" title="打开原报告第 16 页">[原文 p.16]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=17" title="打开原报告第 17 页">[原文 p.17]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=18" title="打开原报告第 18 页">[原文 p.18]</a> 相关训练系统：<a href="#ref-longcat" title="LongCat-Flash-Omni Technical Report">[29]</a> <a href="#ref-k25" title="Kimi K2.5: Visual Agentic Intelligence">[30]</a>。</p>
+</section>
+
+<section class="folio" id="serving">
+<div class="chapter">10 / INFRASTRUCTURE · INFERENCE</div>
+<h2>部署优化覆盖算子、分离式服务与多级缓存</h2>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>报告明确披露的实现</th><th>主要作用</th></tr></thead><tbody><tr><td>算子融合</td><td>FlashMLA：RoPE-attention-RoPE-cast；DeepGEMM：Mega-Gate、Mega-mHC、Mega-MoE；TileKernels；DeepSelect Top-K</td><td>减少中间写回与 kernel launch；Reuse 层 prefill 15 个、decode 11 个 kernel</td></tr><tr><td>并行与调度</td><td>Encoder-Prefill-Decode（EPD）分离</td><td>视觉编码、prefill、decode 独立伸缩并重叠运行</td></tr><tr><td>多级状态</td><td>全局 KV 常驻 HBM；持久前缀层在 SSD / host；局部 SWA 用短 TTL 主机池与重放</td><td>区分长期复用与活跃会话状态</td></tr><tr><td>投机与异步</td><td>DSpark；后训练 token 级中断/恢复；sample-level dispatch</td><td>降低验证浪费与 rollout 长尾等待</td></tr><tr><td>量化与稀疏</td><td>CSA2；分层 indexer；主 KV FP4；indexer MXFP4；SWA FP8</td><td>同时压缩容量、扫描量与部分低精度计算成本</td></tr></tbody></table></div>
+<p>EPD 的 E 对应<strong>视觉编码服务</strong>：先把图片处理为视觉特征，再交给 prefill 和 decode 服务。模型内部的 CED 则划分语言主干前后各 20 层；服务分工与模型分层共同作用于请求执行。</p>
+<h3>算子收益如何传递到服务收益</h3>
+<p>融合减少单步启动和中间写回；分离式服务分别扩展视觉、prefill、decode 资源；缓存压缩容纳更多历史状态；DSpark 提高每次主模型验证产出的有效 token 数。这几条路径分别对应请求延迟、并发容量与生成效率。</p>
+<p>公开参考代码以 PyTorch/CUDA、NCCL 和 TileLang 表达模型前向。报告中的生产算子库和服务机制列于上表，参考代码覆盖范围详见文末对照。</p>
+<p class="source">报告 §3.2、§5.2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=18" title="打开原报告第 18 页">[原文 p.18]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=19" title="打开原报告第 19 页">[原文 p.19]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=30" title="打开原报告第 30 页">[原文 p.30]</a> 算子官方项目：<a href="#ref-flashmla" title="FlashMLA · official repository">[33]</a> <a href="#ref-deepgemm" title="DeepGEMM · official repository">[34]</a> <a href="#ref-tile" title="TileKernels · official repository">[35]</a> <a href="#ref-deepselect" title="DeepSelect · official repository">[36]</a>。</p>
+</section>
+
+<section class="folio" id="persistent">
+<div class="chapter">10 / INFRASTRUCTURE · CACHE LIFECYCLE</div>
+<h2>持久缓存缩到 1/8，另一半收益来自生命周期</h2>
+<p>全局 KV 描述整段历史，可能在很久之后被复用；SWA 只描述某个会话边界附近的局部状态，主要在活跃会话的短时间内有用。把两者都按长期策略保存在 SSD 上，会浪费容量。</p>
+<div class="table-wrap"><table><thead><tr><th>状态</th><th>V4 部署</th><th>V4.1 部署</th></tr></thead><tbody><tr><td>Global KV</td><td>持久缓存保存完整前缀，典型驻留超过 72 小时</td><td>继续持久保存，至少 72 小时；条目总体约缩到原 1/4</td></tr><tr><td>Encoder SWA</td><td>在 prompt/output 结束处存窗口状态，与全局 KV 一样长期缓存</td><td>移出持久缓存；每机约 10% host DRAM 组成分布式池，TTL 为分钟级</td></tr><tr><td>Decoder SWA</td><td>原架构口径不同</td><td>不做 prefix cache；每次 prefill 重放尾段，decode 期间维护实时状态</td></tr><tr><td>SWA miss</td><td>精确重算长尾段代价高</td><td>仅重放 128 token，恢复近似局部状态</td></tr></tbody></table></div>
+<p>在报告所述 V4 工作负载中，SWA 虽然每个端点只存一个窗口，却因为大量短轮次的会话端点，消耗接近一半持久缓存。V4.1 去掉这一半，再把剩余全局 KV 压到约 1/4，因此持久缓存约为：</p>
+<div class="formula">保留全局部分 1/2 × 全局缓存压缩 1/4 ≈ <strong>1/8</strong></div>
+<p>这一比例由工作负载中两类状态的占比，以及每类状态的保留策略共同决定。890 bytes/token 则用于计算其中全局记录的基础容量。</p>
+<h3>缓存未命中时怎样重放</h3>
+<p>若 global KV 命中但 encoder SWA 缺失，系统重放缓存前缀最后 128 个 token，再处理未缓存的后缀。重放前缀<strong>只重建 SWA，不重新生成或覆盖已有 global KV</strong>；新后缀正常生成两类状态。解码器则每次使用最后 128 个编码器输出初始化本层 SWA。</p>
+<p class="source">报告 §3.2.1-3.2.2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=19" title="打开原报告第 19 页">[原文 p.19]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=20" title="打开原报告第 20 页">[原文 p.20]</a> “1/8”采用同工作负载的持久缓存占用口径。</p>
+</section>
+
+<section class="folio compact" id="replay">
+<div class="chapter">10 / INFRASTRUCTURE · APPROXIMATE STATE</div>
+<h2>有界重放的代价：缓存边界进入模型语义</h2>
+<p>精确恢复多层 SWA 需要更长前缀，因为较深层的局部 KV 又依赖较浅层先前的局部信息。有界重放把起点之前的局部依赖直接截断。</p>
+<div class="formula">重放起点 s，当前位置 i 的局部可见范围：<br>[ max(s, i − W + 1), i ]，&nbsp; W = 128<span class="label">报告 §3.2.2。该限制只描述局部 SWA，重放时仍可读取已缓存的全局 KV。</span></div>
+<p>这条近似路径的中间表示取决于重放起点，影响还会传到新后缀的全局 KV 与 SWA。报告在后训练中模拟重放，使模型适应不同缓存边界下的局部状态。</p>
+<p>这一设计把昂贵的 SWA miss 变成固定窗口代价，才让“取消 SWA 长期存储”变得实用。值得进一步验证的场景包括：关键信息恰在重放边界之前、深层组合依赖跨越多窗口，以及多轮恢复时小误差是否累积。报告尚未给出这些边界的完整定量压力测试。</p>
+<figure><a href="../../../assets/deepseek-v4.1/figure-2.png" title="查看原图"><img src="../../../assets/deepseek-v4.1/figure-2.png" alt="原报告 Figure 2 不同DeepSeek模型的单token decode加权FLOPs随上下文变化"></a><figcaption>原报告 Figure 2，p.5。BF16、FP8、FP4 FLOPs 分别按 1、0.5、0.25 加权。V4.1 从 4K 到 1M 上下文（约 256 倍）时，单 token decode 加权计算量约增加 25%。该图衡量模型的精度加权计算量；服务调度与实测延迟另有其测量口径。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=5" title="打开原报告第 5 页">[原文 p.5]</a></figcaption></figure>
+<p class="source">报告 §1、§3.2.2、§6。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=5" title="打开原报告第 5 页">[原文 p.5]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=20" title="打开原报告第 20 页">[原文 p.20]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=37" title="打开原报告第 37 页">[原文 p.37]</a></p>
+</section>
+
+<section class="folio" id="pretraining">
+<div class="chapter">11 / PRE-TRAINING · SCALE & SCHEDULE</div>
+<h2>45T tokens：长上下文进入主训练过程</h2>
+<p>V4.1 主模型在 <strong>45T tokens</strong> 上完成预训练，batch 固定为 <strong>100.6M tokens</strong>。与先训练短上下文或密集注意力、再迁移的路线不同，它从头采用稀疏注意力，以 64K 序列起训，在训练到 34T 时扩展至 1M。</p>
+<div class="timeline"><div><b>0 → 28T</b>64K 稀疏训练<br>2,000 步 warmup<br>LR 2.6 × 10⁻⁴</div><div><b>28 → 34T</b>64K<br>开始 cosine decay<br>ViT 解冻</div><div><b>34 → 40T</b>扩展到 1M<br>继续衰减学习率<br>多模态联合优化</div><div><b>40 → 45T</b>1M<br>LR 固定<br>2.6 × 10⁻⁵</div></div>
+<div class="table-wrap"><table><thead><tr><th>量</th><th>报告披露</th><th>可以得出的理解</th></tr></thead><tbody><tr><td>总训练量</td><td>45 万亿 tokens</td><td>训练消耗量，不等于 45T 唯一、去重后的文本</td></tr><tr><td>文本 / 多模态混合</td><td>7:1 token ratio</td><td>按最终语料的 token 口径，非图片数与文本条数比例</td></tr><tr><td>总步数</td><td>未直接列出</td><td>45T / 100.6M ≈ 447,316 步，按固定 batch 推算</td></tr><tr><td>Warmup</td><td>2,000 steps</td><td>约 201.2B token，对应总训练量的约 0.45%</td></tr><tr><td>1M 阶段</td><td>从 34T 开始</td><td>后续约 11T token，占主训练约 24.4%</td></tr><tr><td>训练稳定性</td><td>报告称未出现 instability</td><td>整体训练观察；没有分离各项设计的稳定性消融</td></tr></tbody></table></div>
+<p>模型约四分之一的主训练 token 位于扩展长度阶段，为长上下文学习留出较大预算。1M 是该阶段的最大序列长度；实际样本长度与可见关系由文档分布、packing 和 sample-level mask 共同决定。</p>
+<p class="source">报告 §4.1-4.2.2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=21" title="打开原报告第 21 页">[原文 p.21]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=22" title="打开原报告第 22 页">[原文 p.22]</a> 步数、比例与 warmup token 数为本文计算；报告没有披露训练集完整清单及各域精确 token 配额。</p>
+</section>
+
+<section class="folio" id="vision-training">
+<div class="chapter">11 / PRE-TRAINING · VISION</div>
+<h2>视觉编码器先训练，再按阶段接入 45T 主训练</h2>
+<p>主模型从预训练开始接收图文混合数据。视觉特征由预先训练的 DeepSeekViT 提供，接入主干后按冻结与解冻阶段逐步联合优化。</p>
+<div class="table-wrap"><table><thead><tr><th>阶段</th><th>训练量与分辨率</th><th>训练对象与目的</th></tr></thead><tbody><tr><td>① 视觉对比预训练</td><td>约 47B image-text pairs；最高 224×224</td><td>采用 SigLIP sigmoid 对比损失，学习大规模图文表示对齐</td></tr><tr><td>② 自回归视觉微调</td><td>236B tokens；544×544 至 1,344×1,344</td><td>ViT 接 4B MoE LLM，以 next-token loss 学习 OCR、图表、细粒度视觉等</td></tr><tr><td>③ 接入 V4.1 主训练</td><td>进入 45T 多模态训练</td><td>丢弃临时 4B LLM，保留 ViT；起初大部分 ViT 参数冻结</td></tr><tr><td>④ 28T 起联合更新</td><td>进入主模型学习率衰减阶段</td><td>解冻 ViT，用更小学习率联合优化</td></tr></tbody></table></div>
+<p>ViT 的最终 normalization 与视觉-语言 projector 在主训练中始终可训练，以完成输入分布与语言主干的对接。直到 28T 解冻，视觉骨干本身才开始随主模型一起更新。</p>
+<h3>为什么对比阶段只用较低分辨率？</h3>
+<p>报告观察到，提高对比预训练分辨率可以改善该阶段表现，但对最终模型的收益有限；后面的自回归阶段本来就负责高分辨率外推。于是把海量对比训练留在低分辨率，把昂贵的细节学习集中到第二阶段。</p>
+<h3>通信重叠由损失依赖关系决定</h3>
+<p>对比损失要求跨数据并行节点 all-gather 图像与文本特征。系统在文本 forward 时传输视觉特征，在文本 backward 时传输文本特征，从而把两次 all-gather 尽量藏在有用计算中。</p>
+<div class="note">三个阶段分别以图文对曝光量、视觉自回归 token 和主模型 token 记账。47B pairs 表示训练处理的图文对规模；唯一图片数及重复曝光分布有待进一步披露。</div>
+<p class="source">报告 §2.5、§3.1.1、§4.2.2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=15" title="打开原报告第 15 页">[原文 p.15]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=16" title="打开原报告第 16 页">[原文 p.16]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=23" title="打开原报告第 23 页">[原文 p.23]</a> SigLIP 上游：<a href="#ref-siglip" title="Sigmoid Loss for Language Image Pre-Training">[24]</a>。</p>
+</section>
+
+<section class="folio" id="data">
+<div class="chapter">11 / PRE-TRAINING · DATA CONSTRUCTION</div>
+<h2>数据工程：信息增量、图文原貌与两条管线合流</h2>
+<h3>文本：从单样本质量扩展到语料之间的互补性</h3>
+<p>报告强调用不同模型规模与数据量组成 scaling ladder，观察语料配比的整体效果，并引入领域专家建立更细粒度质量维度。低能力模型输出与低质量机器翻译若只是重复已有信息，会作为“隐性重复”过滤。代码部分补入更新的开源仓库、提交、库与框架。</p>
+<p>筛选标准围绕信息增益展开：保留增加知识覆盖或推理内容的材料，降低低价值重述的采样权重。报告还探索 model-in-the-loop 迭代，让模型参与后续数据改进。</p>
+<h3>多模态：把昂贵检查放在逐级筛选之后</h3>
+<ol><li>从 Common Crawl 重建更偏图文的采集覆盖，补偿原爬虫偏重文本的问题。</li><li>图文对使用 alt text 相关性过滤与图像语义去重。</li><li>对网页/PDF 的交错图文数据，先做便宜的启发式、统计与文本质量筛选，再下载和组装图片。</li><li>组装后进行 image-aware 去重和过滤，最后用 SmolVLM 做严格质量评分。</li><li>部分被淘汰的文档重新组合成有用的图文对，并补充 grounding、OCR、长尾知识、图像代码及 computer-use 轨迹。</li></ol>
+<p>多模态预训练主要清洗并利用自然网页材料；后训练大量自动合成任务与环境。前者扩大知识与图文覆盖，后者构建可交互、可验证的任务练习。</p>
+<h3>合流：用多模态版本替换重复的纯文本版本</h3>
+<p>两条管线的重叠样本，以图文版本替代纯文本版本，并保留两者较大的 epoch count。最终文本-only : multimodal 的 token ratio 为 7:1。长文档先确定性切分，再混合和分配；best-fit packing 的 padding rate 不超过 10<sup>−4</sup>。</p>
+<p class="source">报告 §4.1。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=20" title="打开原报告第 20 页">[原文 p.20]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=21" title="打开原报告第 21 页">[原文 p.21]</a> 数据筛选模型：<a href="#ref-smolvlm" title="SmolVLM: Redefining small and efficient multimodal models">[31]</a>。</p>
+</section>
+
+<section class="folio" id="train-inference-alignment">
+<div class="chapter">11 / TRAINING-INFERENCE ALIGNMENT</div>
+<h2>训练日程：先学习结构，再逐步适配部署约束</h2>
+<p>V4.1 的创新可以分成两组：一组决定从头学习的结构与优化方式；另一组使已学到的模型适应实际推理约束。区分启用时间，才能解释这些机制如何共同工作。</p>
+<div class="table-wrap"><table><thead><tr><th>机制</th><th>报告中的训练位置</th><th>模型需要适应什么</th></tr></thead><tbody><tr><td>CED、CSA2 层共享</td><td>主模型架构与从头预训练</td><td>多层读取更少的独立历史表示</td></tr><tr><td>64K 稀疏注意力</td><td>从预训练开始</td><td>直接在稀疏读取模式下学习</td></tr><tr><td>Head-wise Muon、Sinkhorn</td><td>主预训练优化配置</td><td>改变权重更新的几何与状态成本</td></tr><tr><td>1M 上下文</td><td>34T token 时扩展</td><td>更长的可见历史与数据长度分布</td></tr><tr><td>Hierarchical indexer</td><td>后训练引入</td><td>深层检索限制在共享候选池</td></tr><tr><td>FP4 main KV QAT</td><td>后训练引入</td><td>主注意力读取经过低精度存储的历史</td></tr><tr><td>Decoder SWA 重放模拟</td><td>后训练适配</td><td>从 128-token 尾段构建的近似局部状态</td></tr><tr><td>DSpark</td><td>预训练后单独训练；随后继续随策略训练</td><td>预测当前主模型会接受的草稿</td></tr><tr><td>Reasoning effort</td><td>RL</td><td>按努力程度选择推理长度与验证强度</td></tr></tbody></table></div>
+<div class="insight">训练既学习任务能力，也学习在<strong>压缩的信息源、限定的搜索空间、量化误差和近似状态</strong>下工作。模型由此把推理时的系统约束吸收为训练条件。</div>
+<p>训练侧的主要变化集中在从头稀疏长上下文学习、参数结构化优化器和部署适配；后训练沿 SFT → RL → OPD 展开，进一步扩展任务、环境与轨迹规模。</p>
+<p class="source">交叉依据：§2.3.2、§2.4、§2.5、§3.2.2、§4.2、§5.1。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=12" title="打开原报告第 12 页">[原文 p.12]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=14" title="打开原报告第 14 页">[原文 p.14]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=20" title="打开原报告第 20 页">[原文 p.20]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=22" title="打开原报告第 22 页">[原文 p.22]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=25" title="打开原报告第 25 页">[原文 p.25]</a></p>
+</section>
+
+<section class="folio dense compact" id="base-eval">
+<div class="chapter">11 / PRE-TRAINING · BASE EVALUATION</div>
+<h2>Base 能力：代码、知识与长上下文的分项表现</h2>
+<div class="table-wrap"><table><thead><tr><th>测试</th><th class="num">V4-Flash</th><th class="num">V4-Pro</th><th class="num">V4.1-Flash</th></tr></thead><tbody><tr><td>MMLU-Pro</td><td class="num">68.3</td><td class="num">73.5</td><td class="num"><strong>74.1</strong></td></tr><tr><td>SimpleQA-Verified</td><td class="num">30.1</td><td class="num">55.2</td><td class="num">42.3</td></tr><tr><td>SuperGPQA</td><td class="num">46.5</td><td class="num">53.9</td><td class="num">53.1</td></tr><tr><td>HumanEval</td><td class="num">69.5</td><td class="num">76.8</td><td class="num"><strong>79.4</strong></td></tr><tr><td>BigCodeBench</td><td class="num">56.8</td><td class="num">59.2</td><td class="num"><strong>60.6</strong></td></tr><tr><td>MATH</td><td class="num">57.4</td><td class="num">64.5</td><td class="num">61.1</td></tr><tr><td>MGSM</td><td class="num">85.7</td><td class="num">84.4</td><td class="num">80.2</td></tr><tr><td>LongBench-V2</td><td class="num">44.7</td><td class="num">51.5</td><td class="num">45.2</td></tr></tbody></table></div>
+<p>表中选摘三种 <strong>Base</strong> 模型在报告内部设置下的结果。V4.1 的代码和部分知识指标接近或超过 V4-Pro；MGSM 相较 V4-Flash 下降，LongBench-V2 接近 Flash、低于 Pro，呈现出不同能力维度的变化。</p>
+<figure><a href="../../../assets/deepseek-v4.1/figure-6.png" title="查看原图"><img src="../../../assets/deepseek-v4.1/figure-6.png" alt="原报告Figure6 内部文档、代码、学术材料的BPB对比"></a><figcaption>原报告 Figure 6，p.25。内部文档、代码与学术材料的 held-out 集上，V4.1-Flash-Base 的 BPB 最低。BPB 衡量每字节负对数似然，越低表示模型对这些语料的预测越好。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=25" title="打开原报告第 25 页">[原文 p.25]</a></figcaption></figure>
+<p>新增多模态 Base 指标包括 MMMU-Pro 56.5、CVBench 77.9、DocVQA 95.6、RefCOCO 平均 86.0。这组结果评价架构、数据与优化共同组成的整体方案。</p>
+<p class="source">报告 §4.3、Table 1、Figure 6。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=23" title="打开原报告第 23 页">[原文 p.23]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=24" title="打开原报告第 24 页">[原文 p.24]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=25" title="打开原报告第 25 页">[原文 p.25]</a></p>
+</section>
+
+<section class="folio" id="posttraining">
+<div class="chapter">12 / POST-TRAINING · TASK FACTORY</div>
+<h2>后训练的重点：持续生产可验证任务与环境</h2>
+<p>后训练仍采用 SFT → RL → on-policy distillation。作者把主要投入放在“训练什么”：自动合成问题、构建可交互环境、生成参考解与验证规则，并在模型变强后重新检查训练任务。</p>
+<div class="formula">训练任务 = 问题描述 + 可执行环境 + 验证系统<span class="label">问题规定目标，环境支持行动，验证器把行动结果转成可用于 RL 的反馈。</span></div>
+<h3>任务构造模型也接受训练</h3>
+<p>生成器不只产出文本问题，还要生成环境与验证条件。奖励同时考虑任务是否正确、难度是否适合当前求解模型。之后用求解轨迹持续审查任务，清理环境错误、参考解问题与验证漏洞，使数据管线随着策略能力升级。</p>
+<h3>通用 Agent 与代码 Agent 的来源不同</h3>
+<p>通用任务利用自愿参与的员工及合作伙伴工作流，抽取工具接口、schema 与失败案例，重建可重复执行的交互。代码任务一部分来自内部复杂或失败的真实开发会话，另一部分来自符合筛选条件的 GitHub 仓库。</p>
+<p>代码任务会自动构建容器环境、测试与说明，再让多个求解和检查过程交叉验证质量、修补任务。可验证性、覆盖范围与验证器可靠性共同决定这些任务能够提供多少有效训练信号。</p>
+<h3>从“改一段代码”到一条训练轨迹</h3>
+<p>例如任务要求修复仓库中的解析错误：环境提供代码与依赖，模型先读文件，再修改实现、运行测试，最后提交结果；验证系统用隐藏检查衡量修复。模型的回答与工具返回共同形成轨迹，任务奖励评价最终完成情况，长度奖励调节完成任务的推理成本。</p>
+<p class="source">报告 §5.1.1。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=25" title="打开原报告第 25 页">[原文 p.25]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=26" title="打开原报告第 26 页">[原文 p.26]</a> OPD 方法背景：<a href="#ref-opd" title="On-Policy Distillation">[32]</a>。</p>
+</section>
+
+<section class="folio compact" id="rl-scaling">
+<div class="chapter">12 / POST-TRAINING · RL SCALING</div>
+<h2>把训练规模扩展到更长轨迹和更多 scaffold</h2>
+<figure><a href="../../../assets/deepseek-v4.1/figure-7.png" title="查看原图"><img src="../../../assets/deepseek-v4.1/figure-7.png" alt="原报告Figure7 代码Agent随RL累计步数增长的性能及输出token曲线"></a><figcaption>原报告 Figure 7，p.27。DeepSeek Harness Minimal 下，代码 Agent 多项指标随 RL 推进提升；图中还展示从 512K 扩展到 1M 后的训练进程。实线为成功率，虚线为输出 token 数。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=27" title="打开原报告第 27 页">[原文 p.27]</a></figcaption></figure>
+<p>曲线反映的是代码 Agent 在更长交互轨迹与更大训练规模下持续变强。1M 上下文既容纳更长工具记录，也让模型在一次任务中尝试更多执行、调试与验证步骤。</p>
+<p>报告还在多个 Claude Code 版本以及 OpenCode、Pi、DeepSeek Harness Standard/PTC 等异构 scaffold 上联合训练，降低模型对某一种提示、工具 schema 或上下文管理方式的依赖。</p>
+<p>图示包含模型合并或重新初始化后的多个 run，以累计步数展示整体进程。准确率与输出长度共同增长，反映了训练规模和推理投入共同扩展时的表现。</p>
+<p class="source">报告 §5.1.2，Figures 7-8。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=26" title="打开原报告第 26 页">[原文 p.26]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=27" title="打开原报告第 27 页">[原文 p.27]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=28" title="打开原报告第 28 页">[原文 p.28]</a></p>
+</section>
+
+<section class="folio compact" id="dsec">
+<div class="chapter">12 / POST-TRAINING · SANDBOX SYSTEM</div>
+<h2>DSec：让海量 Agent 轨迹有可靠的执行环境</h2>
+<p>代码 Agent RL 的环境会启动进程、编译程序、修改文件并调用服务。环境寿命和计算需求与模型 GPU 训练不同，因此报告把 Agent sandbox 与控制训练通信的 worker container 分开，并放到可抢占 GPU 训练池之外的 DSec 系统。</p>
+<h3>从中心强一致调度，转向分片与本地硬约束</h3>
+<p>DSec 按 scale unit 分片，降低单个任务或实验故障的影响范围。多个独立 placement 副本根据近期资源测量做近似放置决策，不要求全局实时强一致；最终由各节点的本地 admission check 执行硬容量限制，拒绝超过安全阈值的新容器。</p>
+<p>报告披露系统支持百万级容器规模。在可比工作负载下，通过 sub-NUMA 分区、worker VM 绑 NUMA 和资源局部化，单物理节点在出现可测端到端退化之前的并发存活容器数，从约 <strong>1,000</strong> 提高到 <strong>2,500 以上</strong>。该指标衡量 CPU 沙箱节点的任务承载密度。</p>
+<h3>隔离、公平性和奖励可信度</h3>
+<p>延迟敏感任务使用独立优先级类别；后台任务被降为 SCHED_IDLE，并配合 core scheduling 减少同核干扰。沙箱通过 AppArmor 与 eBPF 网络规则约束越界行为；若模型破坏环境导致任务崩溃，轨迹按失败处理并返回后果信号。</p>
+<figure><a href="../../../assets/deepseek-v4.1/figure-8.png" title="查看原图"><img src="../../../assets/deepseek-v4.1/figure-8.png" alt="原报告Figure8 多版本与多scaffold联合RL曲线"></a><figcaption>原报告 Figure 8，p.28。左图为多版本 Claude Code，右图为异构 scaffold 联合 RL。可执行环境与交互形式的覆盖，是后训练规模化的重要组成部分。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=28" title="打开原报告第 28 页">[原文 p.28]</a></figcaption></figure>
+<p class="source">报告 §5.1.2-5.1.3。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=27" title="打开原报告第 27 页">[原文 p.27]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=28" title="打开原报告第 28 页">[原文 p.28]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=29" title="打开原报告第 29 页">[原文 p.29]</a></p>
+</section>
+
+<section class="folio" id="effort">
+<div class="chapter">13 / REASONING EFFORT · RL OBJECTIVE</div>
+<h2>把“思考多长”训练成可控行为</h2>
+<p>V4.1 在 RL 中把努力程度 <i>b</i> ∈ {1,…,100} 作为显式条件输入。同一问题在多个 effort 下采样，每个“问题 x + effort b”构成独立子组，在子组内对奖励做均值中心化，得到 group-relative advantage。</p>
+<p>每个 effort 子组形成自己的奖励基准，模型在组内学习更好的成本-质量平衡；不同 effort 的行为差异由长度奖励塑造。</p>
+<div class="formula"><span class="eqline">r<sup>len</sup>(ℓ,b) = −min(C<sub>max</sub>, k(b) · ℓ / L<sub>norm</sub>)</span><span class="eqline">k(b) = k<sub>0</sub> exp[−(b − b<sub>min</sub>)/τ]，&nbsp; τ = λΔb</span><span class="label">报告 Eq. (9)-(10)。ℓ 为 reasoning token 数；C<sub>max</sub> 限制最大扣分；L<sub>norm</sub> 是归一化长度。</span></div>
+<p><strong>b 越小，单位 token 惩罚越大；b 越大，额外推理越便宜。</strong>每把 b 提高 τ，惩罚系数乘以 e<sup>−1</sup>。模型据此学习按题目需要分配推理长度，形成一个可调节的成本-质量偏好。</p>
+<pre><code>for prompt in batch:
+    for effort in training_effort_levels:
+        responses = sample(policy, prompt, effort, group_size)
+        reward = task_reward(responses) + length_reward(responses, effort)
+        advantage = reward - mean(reward)  # 仅在当前 (prompt, effort) 内
+        accumulate_rl_loss(responses, advantage)</code></pre>
+<p class="code-caption">机制示意，仅表达子组和奖励关系；省略具体策略损失、约束、mask 和分布式训练细节。</p>
+<p>报告给出的 API 映射是 low = 50、high = 75、max = 100。虽然训练只采样有限几个 effort 值，部署可以输入中间值，试图得到插值后的推理行为。这里描述的是报告发布时的映射。</p>
+<p class="source">报告 §5.1.4、Table 2。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=29" title="打开原报告第 29 页">[原文 p.29]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=30" title="打开原报告第 30 页">[原文 p.30]</a></p>
+</section>
+<section class="folio" id="effort-example" data-after="effort">
+<div class="chapter">13 / WORKED EXAMPLE · REWARD & INPUT</div>
+<h2>Effort 怎样改变同一条长回答的训练价值</h2>
+<p>把任务奖励暂设为“成功得 1，失败得 0”。为展示机制，再设 L<sub>norm</sub> = 10,000、惩罚上限尚未触发，某个低 effort 的 k 为 0.5，高 effort 的 k 为 0.1。这些数值是教学设定。</p>
+<div class="table-wrap"><table><thead><tr><th>回答</th><th>任务奖励</th><th>低 effort 总奖励</th><th>高 effort 总奖励</th></tr></thead><tbody><tr><td>成功，2000 reasoning tokens</td><td>1</td><td>1 - 0.5×0.2 = 0.90</td><td>1 - 0.1×0.2 = 0.98</td></tr><tr><td>成功，8000 reasoning tokens</td><td>1</td><td>1 - 0.5×0.8 = 0.60</td><td>1 - 0.1×0.8 = 0.92</td></tr><tr><td>失败，2000 reasoning tokens</td><td>0</td><td>-0.10</td><td>-0.02</td></tr></tbody></table></div>
+<p>两个 effort 下，成功短回答都优于同样成功的长回答；但高 effort 中，多用 6000 token 的扣分从 0.30 降到 0.06。如果多想能显著提高成功率，高 effort 更容易使这段额外计算值得投入。</p>
+<h3>组内中心化把分数变成相对改进方向</h3>
+<p>若同一问题、同一 effort 下采到的奖励为 [0.9,0.6,-0.1]，均值约 0.467，advantage 约为 [0.433,0.133,-0.567]。RL 用这些相对信号提高较好轨迹的倾向、降低较差轨迹的倾向。另一个 effort 子组独立计算自己的均值。</p>
+<h3>这个旋钮在代码里是什么输入</h3>
+<p><code>render_reasoning_effort</code> 校验整数范围 1-100，或将 low/high/max 映射到 50/75/100，然后在 thinking 模式的对话开头加入文字前缀：</p>
+<pre><code>Reasoning Effort: 75 (range 1-100, the higher the value,
+the more thorough the reasoning)</code></pre>
+<p>模型通过训练把该前缀与奖励偏好关联起来。同一份权重可以由不同前缀进入不同推理成本区间。</p>
+<p class="source">奖励与子组：报告 §5.1.4。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=29" title="打开原报告第 29 页">[原文 p.29]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=30" title="打开原报告第 30 页">[原文 p.30]</a> 提示编码：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/encoding/encoding.py#L390" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[encoding/encoding.py · L390-425]</a>。示例奖励及 k、L<sub>norm</sub> 为本文设定。</p>
+</section>
+
+<section class="folio compact" id="effort-analysis">
+<div class="chapter">13 / REASONING EFFORT · MARGINAL UTILITY</div>
+<h2>指数惩罚的直觉：多想一步，还有多少收益？</h2>
+<p>附录 C 用一个局部模型解释这一选择。若问题 x 在推理 ℓ 个 token 后的成功概率为 p<sub>x</sub>(ℓ)，最优长度应在“再多想一点的成功率收益”与“再多生成一点的成本”相等处停止：</p>
+<div class="formula">p′<sub>x</sub>(ℓ*) = k(b) / L<sub>norm</sub><span class="label">仅考虑惩罚 cap 未触发且最优点位于内部的情况。</span></div>
+<p>再假设边际收益近似按 exp(−ℓ/s<sub>x</sub>) 衰减，将指数形式的 k(b) 代入，可得偏好长度 ℓ* 与 effort b 在局部近似线性。该局部模型解释了旋钮的设计动机，具体任务响应可结合 Figure 9 与附录 B 观察。</p>
+<figure><a href="../../../assets/deepseek-v4.1/figure-9.png" title="查看原图"><img src="../../../assets/deepseek-v4.1/figure-9.png" alt="原报告 Figure 9 effort从25至100对应准确率与输出token"></a><figcaption>原报告 Figure 9，p.35。实线为 Pass@1，虚线为平均输出 token。推理任务平均值覆盖 8 个基准；DeepSWE 使用 mini-SWE，Terminal-Bench 使用 DSH Minimal。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=35" title="打开原报告第 35 页">[原文 p.35]</a></figcaption></figure>
+<p>在该组结果中，effort 从 25 升至 100，推理平均准确率从 <strong>67.1 → 76.3</strong>；DeepSWE 从 <strong>66.0 → 74.2</strong>；Terminal-Bench 2.1 从 <strong>82.4 → 90.6</strong>，输出约增长 2.5 倍。60-80 已获得大部分收益，最后冲到 100 的边际收益更小。</p>
+<p class="source">报告 §5.3.2-5.3.3、Appendix C。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=34" title="打开原报告第 34 页">[原文 p.34]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=35" title="打开原报告第 35 页">[原文 p.35]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=49" title="打开原报告第 49 页">[原文 p.49]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=50" title="打开原报告第 50 页">[原文 p.50]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=51" title="打开原报告第 51 页">[原文 p.51]</a></p>
+</section>
+
+<section class="folio" id="async">
+<div class="chapter">14 / ASYNCHRONOUS POST-TRAINING</div>
+<h2>异步 rollout：按完成样本持续补充在途任务</h2>
+<p>Agent 轨迹耗时差异很大。若每轮都等待一批 prompt 的所有回答完成，少数长尾就会让生成设备空等。V4.1 以较高并发维持在途样本，将<strong>完成样本回收</strong>与<strong>新 prompt 派发</strong>拆开。</p>
+<div class="table-wrap"><table><thead><tr><th>派发粒度</th><th>机制</th><th>报告观察</th></tr></thead><tbody><tr><td>Batch-level</td><td>起始多派几个 batch，每轮训练后补整批</td><td>粒度过粗，训练指标严重震荡</td></tr><tr><td>Prompt-level</td><td>一个 GRPO group 全部完成，再派新 prompt</td><td>仍容易被组内长尾卡住</td></tr><tr><td><strong>Sample-level</strong></td><td>任意来源的新完成样本数达到下一 prompt 的组大小，就派该 prompt</td><td>更平稳地维持 rollout 并发</td></tr></tbody></table></div>
+<p>例如下一 prompt 需要 8 条回答，自上次补充以来累计完成 8 条样本，就补派这一组。完成计数可以来自不同问题；每个样本继续保留自己的问题和组身份，供训练时计算组内奖励基准。</p>
+<h3>生成与训练使用同一批物理设备，分时执行</h3>
+<p>样本积累足够后，训练抢占正在进行的 rollout。生成可以在 token 边界快速停止，保存 KV 与专家路由状态；模型更新后直接恢复在途样本，避免重新 prefill。完成样本按样本粒度回收状态。</p>
+<p>若一条回答跨过多个 checkpoint，训练时采用 concatenated routing-replay，将每一段生成时记录的专家路由拼接起来，保留这条轨迹实际经过的专家路径。</p>
+<div class="insight">轨迹可以跨训练步骤持续存在，GPU 在生成与训练阶段之间分时切换。token 边界的快速中断和恢复同时支持资源利用与集群抢占。</div>
+<p class="source">报告 §5.2.1、§5.2.3。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=30" title="打开原报告第 30 页">[原文 p.30]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=31" title="打开原报告第 31 页">[原文 p.31]</a> 异步训练相关工作在报告中引用 GLM-5 与 Kimi K2.5。<a href="#ref-glm5" title="GLM-5: from Vibe Coding to Agentic Engineering">[21]</a> <a href="#ref-k25" title="Kimi K2.5: Visual Agentic Intelligence">[30]</a></p>
+</section>
+<section class="folio" id="async-example" data-after="async">
+<div class="chapter">14 / WORKED EXAMPLE · AN IN-FLIGHT TRAJECTORY</div>
+<h2>一条回答跨过模型更新时，系统保留哪些信息</h2>
+<p>假设旧策略 θ0 正在生成一条修复代码的轨迹，模型完成了读文件和定位错误，但工具还在跑测试。此时其他轨迹已积累出足够训练样本，系统切到一次参数更新。</p>
+<div class="table-wrap"><table><thead><tr><th>时间</th><th>GPU 与轨迹状态</th><th>需要保留的内容</th></tr></thead><tbody><tr><td>① θ0 rollout</td><td>模型生成前半段，工具执行交错进行</td><td>已生成 token、KV、实际选择的专家路由、策略版本</td></tr><tr><td>② 切入训练</td><td>生成在 token 边界暂停；GPU 更新模型到 θ1</td><td>在途轨迹及其缓存继续存在</td></tr><tr><td>③ θ1 恢复</td><td>利用已保存状态生成后半段</td><td>为新片段附上 θ1 版本和新路由</td></tr><tr><td>④ 回收样本</td><td>验证整条任务结果，准备训练数据</td><td>拼接两段路由；标记各 token 的策略年龄</td></tr></tbody></table></div>
+<p>这里同时存在两种“旧”：历史 KV 来自此前执行的状态，轨迹 token 来自此前的策略。报告通过缓存恢复减少重复 prefill，通过版本控制和 loss mask 管理训练样本的陈旧程度。</p>
+<h3>为什么还要记录专家路由</h3>
+<p>MoE 每个 token 只经过少量专家。θ0 选中的专家与 θ1 重新路由的结果可能不同；把真实路由随片段保存并拼接，可以让训练沿生成时经过的专家路径计算。它与策略版本记录一起维护在途样本的执行历史。</p>
+<h3>派发计数与训练分组各司其职</h3>
+<p>例如问题 A 完成 3 条、B 完成 5 条，系统已腾出 8 个样本槽，可以派发下一问题 C 的 8 条回答。训练时 A、B、C 仍按各自的 prompt 与 effort 组织奖励组。异步派发负责保持资源忙碌，分组身份负责保持奖励统计含义。</p>
+<p class="source">按报告 §5.2.1-5.2.3 重建的事件示例。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=30" title="打开原报告第 30 页">[原文 p.30]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=31" title="打开原报告第 31 页">[原文 p.31]</a> 模型版本 θ0/θ1、完成计数与任务内容为说明性设定。</p>
+</section>
+
+<section class="folio" id="opd">
+<div class="chapter">14 / ASYNCHRONOUS POST-TRAINING · QUALITY CONTROL</div>
+<h2>效率提高后，处理长度偏差与旧策略样本</h2>
+<h3>问题一：短回答先返回，会改变早期训练分布</h3>
+<p>短序列更早完成，最先被收集成训练 batch。若直接按返回顺序训练，初期可能过度代表短轨迹，进而鼓励模型变短。报告的处理包括按数据集限制在途并发，以及丢弃部分过早返回的短样本，平滑过渡到稳态长度分布。</p>
+<h3>问题二：一条轨迹可能混合多个旧 checkpoint</h3>
+<p>异步生成不可避免引入 off-policy：当前更新使用的 token，可能是较旧策略生成的。报告一方面通过派发和等待条件控制最大 off-policy 比例，另一方面对过于陈旧的 token 加 loss mask，使它们不参与梯度更新。</p>
+<div class="table-wrap"><table><thead><tr><th>偏差</th><th>来源</th><th>对策</th></tr></thead><tbody><tr><td>Length bias</td><td>按完成速度收集样本</td><td>按域并发配额；过滤部分早返回短样本</td></tr><tr><td>Policy staleness</td><td>在途轨迹跨模型更新</td><td>限制 off-policy 比例；过旧 token loss masking</td></tr><tr><td>路由不一致</td><td>训练时重新路由与生成时专家路径不同</td><td>保留并拼接各生成片段实际路由</td></tr></tbody></table></div>
+<h3>最终 OPD：超过 40 个教师汇入一个学生</h3>
+<p>最后阶段对全领域数据做 full-vocabulary on-policy distillation，使用 <strong>超过 40 个 teacher models</strong>。各领域最佳教师可能来自不同训练阶段，也可能与学生架构不同；系统支持低成本切换异构教师。</p>
+<p>OPD 先让学生生成轨迹，再由教师评价这些已出现的前缀，为每个预测位置提供完整词表上的概率分布。它把最终任务反馈进一步细化为逐 token 的学习信号。</p>
+<p>异步系统还支持运行中调整数据混合、域并发配额与 active teachers。由于旧配置生成的样本可能仍在途中，系统需要追踪样本所属配置，使切换过程与持续生成保持一致。</p>
+<p class="source">报告 §5.2.2-5.2.4。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=31" title="打开原报告第 31 页">[原文 p.31]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=32" title="打开原报告第 32 页">[原文 p.32]</a> OPD 原始方法解释：<a href="#ref-opd" title="On-Policy Distillation">[32]</a>；多教师系统延续 V4 相关方案：<a href="#ref-v4" title="DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence">[1]</a>。</p>
+</section>
+<section class="folio" id="opd-example" data-after="opd">
+<div class="chapter">14 / WORKED EXAMPLE · TEACHER FEEDBACK</div>
+<h2>OPD：让教师评价学生真正走到的前缀</h2>
+<p>学生在修复任务中可能先打开了某个文件，再提出测试命令。后续训练会遇到的输入分布，就是学生自己走出来的这些前缀。OPD 在这条轨迹上请求教师分布，使监督覆盖学生当前容易到达的状态。</p>
+<ol><li><strong>学生生成：</strong>给定任务 x，学生策略产生 y1、y2……以及交互轨迹。</li><li><strong>教师评价：</strong>在每个前缀 (x,y&lt;t) 上，教师给出完整词表的下一 token 概率。</li><li><strong>学生更新：</strong>训练目标利用教师与学生分布的差异，调整当前预测。</li><li><strong>重新采样：</strong>更新后的学生产生新的轨迹，再收集这些前缀上的教师信号。</li></ol>
+<div class="table-wrap"><table><thead><tr><th>示意下一 token</th><th>学生概率</th><th>教师概率</th><th>可提供的学习信号</th></tr></thead><tbody><tr><td>候选 A</td><td>0.20</td><td>0.60</td><td>教师更支持这一续写</td></tr><tr><td>候选 B</td><td>0.50</td><td>0.10</td><td>学生对这一续写赋权偏高</td></tr><tr><td>其余词表</td><td>0.30</td><td>0.30</td><td>仍保留分布层面的信息</td></tr></tbody></table></div>
+<p>full-vocabulary 表示教师反馈覆盖整个词表。一个预测位置因此能同时说明多个续写选项的相对偏好，比单个任务成败提供更密集的监督。</p>
+<p>V4.1 在不同领域接入超过 40 个教师，教师可以来自不同训练阶段或采用不同架构。系统围绕当前领域、数据混合与 active teacher 配置组织请求，并在配置调整时追踪仍在途的旧样本。</p>
+<p class="source">报告 §5.2.4。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=32" title="打开原报告第 32 页">[原文 p.32]</a> 上游：<a href="#ref-opd" title="On-Policy Distillation">[32]</a>。概率为说明性例子；具体蒸馏散度方向、损失权重与教师分配细节以完整训练配方为准，报告未逐项列出。</p>
+</section>
+
+<section class="folio dense" id="evaluation">
+<div class="chapter">15 / EVALUATION · POST-TRAINED MODEL</div>
+<h2>Agent 提升更显著，最难任务仍有距离</h2>
+<div class="table-wrap"><table><thead><tr><th>基准 / 指标</th><th class="num">V4-Flash Max</th><th class="num">V4.1-Flash Max</th><th>同表参照</th></tr></thead><tbody>
+<tr><td>GPQA Diamond / Pass@1</td><td class="num">89.9</td><td class="num">90.9</td><td>GPT-5.6 Sol 94.1</td></tr>
+<tr><td>HLE / Pass@1</td><td class="num">37.8*</td><td class="num">36.8（39.1*）</td><td>Opus-5 56.3</td></tr>
+<tr><td>Codeforces / rating</td><td class="num">3,289</td><td class="num">3,471</td><td>V4-Pro 3,348</td></tr>
+<tr><td>MathArena Apex / Pass@1</td><td class="num">58.6</td><td class="num">65.6</td><td>K3 65.6</td></tr>
+<tr><td>Terminal-Bench 2.1 / Pass@1</td><td class="num">82.7</td><td class="num">90.6</td><td>Opus-5 89.1</td></tr>
+<tr><td>Terminal-Bench 3.0 / Pass@1</td><td class="num">7.6</td><td class="num">30.0</td><td>Opus-5 43.3</td></tr>
+<tr><td>Terminal-Bench 4.0 / Pass@1</td><td class="num">7.0</td><td class="num">31.2</td><td>Opus-5 51.8</td></tr>
+<tr><td>DeepSWE v1.1 / Resolved</td><td class="num">54.4</td><td class="num">74.2</td><td>Opus-5 74.0</td></tr>
+<tr><td>ProgramBench / Almost@1</td><td class="num">-</td><td class="num">20.3</td><td>Opus-5 37.0</td></tr>
+<tr><td>NL2Repo-Bench / Score</td><td class="num">54.2</td><td class="num">65.4</td><td>Opus-5 75.3</td></tr>
+<tr><td>CyberGym / Pass@1</td><td class="num">76.7</td><td class="num">88.1</td><td>GPT-5.6 Sol 84.5</td></tr>
+<tr><td>SEC-Bench Pro / Pass@1</td><td class="num">30.9</td><td class="num">62.8</td><td>GPT-5.6 Sol 74.3</td></tr>
+<tr><td>ExploitGym / Pass@1</td><td class="num">1.8</td><td class="num">15.3</td><td>GPT-5.6 Sol 33.7</td></tr>
+<tr><td>HLE with tools / Pass@1</td><td class="num">51.5</td><td class="num">63.9</td><td>Opus-5 63.6</td></tr>
+<tr><td>AutomationBench / Pass@1</td><td class="num">37.7</td><td class="num">54.8</td><td>Opus-5 50.3</td></tr>
+<tr><td>Agents’ Last Exam / Pass@1</td><td class="num">25.2</td><td class="num">31.8</td><td>Opus-5 28.6</td></tr>
+<tr><td>Chartography with tools / Pass@1</td><td class="num">-</td><td class="num">78.9</td><td>Opus-5 84.0</td></tr>
+<tr><td>BabyVision with tools / Pass@1</td><td class="num">-</td><td class="num">89.6</td><td>Opus-5 94.1</td></tr>
+<tr><td>ZeroBench-main with tools / Pass@5</td><td class="num">-</td><td class="num">49.0</td><td>GPT-5.6 Sol 53.0</td></tr>
+</tbody></table></div>
+<p class="small">报告 Table 3 选列；* 仅 HLE 文本子集。参照模型与数值均来自同一张报告表，按其发布时的实验设置解读。</p>
+<p>相较 V4-Flash，DeepSWE 增加 19.8 个百分点、TB 2.1 增加 7.9 个百分点、AutomationBench 增加 17.1 个百分点。更难的 TB 3.0/4.0 和 ProgramBench 显示了较大的代际改善，同时保留与同表领先参照的差距。</p>
+<p class="source">报告 §5.3.1-5.3.2、Table 3。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=32" title="打开原报告第 32 页">[原文 p.32]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=33" title="打开原报告第 33 页">[原文 p.33]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=34" title="打开原报告第 34 页">[原文 p.34]</a> 百分点差为本文计算。</p>
+</section>
+
+<section class="folio compact" id="scaffolds">
+<div class="chapter">15 / EVALUATION · HARNESS SENSITIVITY</div>
+<h2>同一模型，换 scaffold 会改变分数与预算响应</h2>
+<div class="table-wrap"><table><thead><tr><th>Scaffold</th><th class="num">DeepSWE v1.1</th><th class="num">TB 2.1</th></tr></thead><tbody><tr><td>Claude Code v2.1.251</td><td class="num">69.8</td><td class="num">88.0</td></tr><tr><td>Codex</td><td class="num">65.6</td><td class="num">84.1</td></tr><tr><td>OpenCode</td><td class="num">65.5</td><td class="num">85.0</td></tr><tr><td>Pi</td><td class="num">66.2</td><td class="num">86.1</td></tr><tr><td>mini-SWE</td><td class="num">74.2</td><td class="num">90.3</td></tr><tr><td>DSH Minimal / Standard / PTC</td><td class="num">72.6 / 70.5 / 67.6</td><td class="num">90.6 / 85.8 / 85.8</td></tr></tbody></table></div>
+<p class="small">同一 checkpoint、effort 100、1M context、temperature 1.0、top-p 0.95、最多 500 轮生成；DeepSWE 每任务 8 次采样，TB 每任务 3 次。重复采样用于估计单次成功表现，表中采用 Resolved/Pass@1 口径。</p>
+<p>Scaffold 是包在模型外面的任务执行程序，负责工具接口、消息组织和上下文管理。DeepSWE 在这些设置间相差 <strong>8.7 个百分点</strong>，显示模型与执行框架的匹配很重要。Table 3 的 DeepSWE 采用 mini-SWE；多数 code-agent 项采用 DSH Minimal；视觉 Agent 与部分安全项采用其他框架。</p>
+<figure><a href="../../../assets/deepseek-v4.1/figure-11.png" title="查看原图"><img src="../../../assets/deepseek-v4.1/figure-11.png" alt="原报告Figure11 effort在不同scaffold中的长度与准确率变化"></a><figcaption>原报告 Figure 11，p.49。effort 增大能稳定拉长轨迹，但准确率在具体 scaffold-任务组合中会出现平台或回落。这个结果补充了主文平均曲线的结论：控制长度比保证每个设置都单调提分更可靠。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=49" title="打开原报告第 49 页">[原文 p.49]</a></figcaption></figure>
+<p class="source">报告 Table 4、Appendix B。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=35" title="打开原报告第 35 页">[原文 p.35]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=48" title="打开原报告第 48 页">[原文 p.48]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=49" title="打开原报告第 49 页">[原文 p.49]</a></p>
+</section>
+
+<section class="folio compact" id="agent-teams">
+<div class="chapter">15 / EVALUATION · AGENT TEAMS</div>
+<h2>多 Agent：训练协作，也训练关键路径成本</h2>
+<p>报告初步探索 DSH Agent Team：lead agent 创建持续存在的 teammate，分配任务，通过消息协作并共享一个仓库 checkout。RL 奖励结合任务结果、鼓励有用委派与通信的协作项，以及<strong>derived-latency penalty</strong>。</p>
+<p>Derived latency 将执行事件与依赖建成 DAG（有向无环图），以固定 prefill/decode 速率换算 token 成本，加上实测工具时间，再取关键路径长度。关键路径决定依赖链最早完成的时间，因此奖励会鼓励能缩短串行等待的协作分工。</p>
+<figure><a href="../../../assets/deepseek-v4.1/figure-10.png" title="查看原图"><img src="../../../assets/deepseek-v4.1/figure-10.png" alt="原报告Figure10 ProgramBench与FrontierSWEv2上单Agent多Agent时限扩展"></a><figcaption>原报告 Figure 10，p.36。横轴是每次 rollout 的墙钟时限；比较单 Agent 与多 Agent 的 test-time compute scaling。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=36" title="打开原报告第 36 页">[原文 p.36]</a></figcaption></figure>
+<p>ProgramBench 使用参考解在隐藏测试上成功率至少 95% 的 <strong>172 个 golden tasks</strong>，每配置计划 516 次 rollout。8 小时时，多 Agent 的 Almost@1 达到 30.04%，单 Agent 为 20.39%。FrontierSWE v2 使用 no-GPU 子集，20 小时时 Mean@5 分别为 32.90% 与 28.20%。</p>
+<div class="note">这组初步实验在相同墙钟时限下比较已观察到的多 Agent 配置与单 Agent 基线。GPU、token 和总成本随配置变化；ProgramBench 的 30.04% 采用上述 172 题子集，Table 3 的 20.3% 采用全基准口径。</div>
+<p class="source">报告 §5.3.5。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=35" title="打开原报告第 35 页">[原文 p.35]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=36" title="打开原报告第 36 页">[原文 p.36]</a></p>
+</section>
+
+<section class="folio" id="provenance">
+<div class="chapter">16 / TECHNICAL PROVENANCE</div>
+<h2>技术路线：明确继承与相关工作分开标注</h2>
+<p>技术溯源依据报告中的引用及 adopt / follow / inspired by 等措辞。明确采用和有记录的改造画为实线；结构接近、用于比较的相关工作画为虚线，分别呈现实现传承与研究背景。</p>
+<div class="legend"><span><i></i>实线：明确采用 / 有记录的改造</span><span><i class="dashed"></i>虚线：相关但非直接祖先</span><span><i class="dotted"></i>点线：分析推断（本图未使用）</span></div>
+<svg class="route" viewBox="0 0 840 430" role="img" aria-label="技术谱系图：YOCO实线到CED；V4 CSA实线到CSA2；CLA、IndexCache、YOIO、HySparse与HISA虚线关联CSA2">
+<defs><marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4d6bfe"/></marker><marker id="arrow-related" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#7588b3"/></marker></defs>
+<rect class="node" x="18" y="22" rx="9" width="242" height="57"/><text x="36" y="46" font-size="16">YOCO · 2024</text><text x="36" y="66" font-size="12">前半生成缓存，后半共享读取</text>
+<path class="solid" d="M260 50 H556" marker-end="url(#arrow-solid)"/><text x="341" y="38" font-size="12">报告明确：inspired by</text>
+<rect class="target" x="566" y="22" rx="9" width="256" height="57"/><text class="target-text" x="585" y="56" font-size="19">CED · V4.1</text>
+<rect class="node" x="18" y="108" rx="9" width="242" height="57"/><text x="36" y="132" font-size="16">CSA · DeepSeek-V4</text><text x="36" y="153" font-size="12">压缩表示 + 轻量稀疏索引器</text>
+<path class="solid" d="M260 137 H556" marker-end="url(#arrow-solid)"/><text x="339" y="124" font-size="12">压缩器改造、跨层复用</text>
+<rect class="target" x="566" y="108" rx="9" width="256" height="57"/><text class="target-text" x="585" y="142" font-size="19">CSA2 · V4.1</text>
+<rect class="node" x="18" y="211" rx="9" width="306" height="151"/><text x="36" y="240" font-size="15">CLA / IndexCache / YOIO / HySparse</text><text x="36" y="266" font-size="13">分别探索跨层 KV 或路由复用</text><text x="36" y="304" font-size="15">HISA</text><text x="36" y="330" font-size="13">先粗筛块，再细排 token</text>
+<path class="related" d="M324 280 H466 V179 H684 V166" marker-end="url(#arrow-related)"/><text x="350" y="304" font-size="12">相关但非直接祖先</text>
+<text x="19" y="402" font-size="13">V4.1 的组合：序列压缩 × KV 跨层共享 × 可重排的路由复用 × 解码器候选池</text>
+</svg>
+<p><strong>YOCO → CED</strong> 对应报告直接说明的启发关系；<strong>CSA → CSA2</strong> 对应同系列结构改造。CLA、IndexCache、YOIO、HySparse 和 HISA 分别提供跨层共享、路由复用或分层筛选的相关研究背景。</p>
+<p>YOIO 与 V4.1 都探索跨层 KV/路由共享。V4.1 的组合特点是将缓存与索引复用分别控制、保留 Reindex，并按编码器与解码器组织不同压缩率；这些具体机制由前面的层配置和官方代码共同呈现。</p>
+<p class="source">报告 §2.2-2.3。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=9" title="打开原报告第 9 页">[原文 p.9]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=10" title="打开原报告第 10 页">[原文 p.10]</a> <a href="../original/DeepSeek_V41_Tech_Report.pdf#page=11" title="打开原报告第 11 页">[原文 p.11]</a> 相关原始工作：<a href="#ref-yoco" title="You Only Cache Once: Decoder-Decoder Architectures for Language Models">[4]</a> <a href="#ref-cla" title="Reducing Transformer Key-Value Cache Size with Cross-Layer Attention">[5]</a> <a href="#ref-indexcache" title="IndexCache: Accelerating Sparse Attention via Cross-Layer Index Reuse">[6]</a> <a href="#ref-yoio" title="You Only Index Once: Cross-Layer Sparse Attention with Shared Routing">[7]</a> <a href="#ref-hysparse" title="HySparse: A Hybrid Sparse Attention Architecture with Oracle Token Selection and KV Cache Sharing">[8]</a> <a href="#ref-hisa" title="HISA: Efficient Hierarchical Indexing for Fine-Grained Sparse Attention">[9]</a>。</p>
+</section>
+
+<section class="folio dense" id="provenance-ledger">
+<div class="chapter">16 / TECHNICAL PROVENANCE · EVIDENCE LEDGER</div>
+<h2>其余核心模块的上游与 V4.1 改造</h2>
+<div class="table-wrap"><table><thead><tr><th>模块</th><th>上游与证据</th><th>V4.1 的具体变化</th></tr></thead><tbody>
+<tr><td>DeepSeekMoE</td><td>报告明确沿用 DeepSeekMoE <a href="#ref-moe" title="DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models">[14]</a></td><td>384 routed + 1 shared，Top-6；图文分别维护负载偏置</td></tr>
+<tr><td>紧凑 KV / MLA</td><td>DeepSeek-V2 的 MLA 是报告明确的条目压缩背景 <a href="#ref-v2" title="DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model">[2]</a></td><td>沿 V4 的压缩注意力路线，叠加序列与层维压缩</td></tr>
+<tr><td>Single-Pass mHC</td><td>明确改造 mHC <a href="#ref-mhc" title="mHC: Manifold-Constrained Hyper-Connections">[11]</a></td><td>输入混合系数错开一块，允许 Mega-mHC 单遍历</td></tr>
+<tr><td>Engram</td><td>明确采用 Conditional Memory / Engram <a href="#ref-engram" title="Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models">[12]</a></td><td>扩至 196B，删短卷积，改用 Sinkhorn 更新</td></tr>
+<tr><td>DSpark</td><td>直接采用独立 DSpark 工作 <a href="#ref-dspark" title="DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation">[13]</a></td><td>3 层 / 5 个草稿位置；与 V4.1 后训练策略同步适配</td></tr>
+<tr><td>Main KV FP4</td><td>明确 following NVFP4 <a href="#ref-nvfp4" title="Introducing NVFP4 for Efficient and Accurate Low-Precision Inference">[16]</a></td><td>E2M1 + E4M3/16；省二级 global scale；RoPE 后 QAT</td></tr>
+<tr><td>Head-wise Muon</td><td>Muon + 规模化经验；GLM-5、K3 提供相关验证 <a href="#ref-muon" title="Muon: An optimizer for hidden layers in neural networks">[18]</a> <a href="#ref-moonlight" title="Muon is Scalable for LLM Training">[19]</a> <a href="#ref-glm5" title="GLM-5: from Vibe Coding to Agentic Engineering">[21]</a> <a href="#ref-k3" title="Kimi K3: Open Frontier Intelligence">[22]</a></td><td>Q/K 逻辑矩阵按 head 独立预条件化</td></tr>
+<tr><td>Sinkhorn 优化</td><td>报告明确将 SinkGD 的 balancing 扩展到大表 <a href="#ref-sinkgd" title="Gradient Multi-Normalization for Stateless and Scalable LLM Training">[20]</a></td><td>动量、近零行 mask、11 次行列归一化、0.18 学习率修正</td></tr>
+<tr><td>DeepSeekViT</td><td>ViT 与 SigLIP 明确上游 <a href="#ref-vit" title="An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale">[23]</a> <a href="#ref-siglip" title="Sigmoid Loss for Language Image Pre-Training">[24]</a></td><td>2D-RoPE、线性 patch、RMSNorm/SwiGLU、3×3 token 重排</td></tr>
+<tr><td>MoE 负载调节</td><td>Auxiliary-loss-free balancing <a href="#ref-balance" title="Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts">[15]</a></td><td>图像/文本分偏置，保留极小序列级 balance loss</td></tr>
+<tr><td>视觉训练分离</td><td>报告明确采用近期解耦编码器设计 <a href="#ref-longcat" title="LongCat-Flash-Omni Technical Report">[29]</a> <a href="#ref-k25" title="Kimi K2.5: Visual Agentic Intelligence">[30]</a></td><td>结合 CSA2 流水线共享与 Engram 预取</td></tr>
+<tr><td>后训练</td><td>SFT / RL / OPD；延续 V4 管线 <a href="#ref-v4" title="DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence">[1]</a> <a href="#ref-opd" title="On-Policy Distillation">[32]</a></td><td>任务环境规模、effort 控制、异步调度、异构多教师和协作训练</td></tr>
+</tbody></table></div>
+<p>RMSNorm、RoPE、SwiGLU、ViT 等基础组件分别沿用既有研究。V4.1 的设计贡献集中在这些组件的组合方式、状态依赖和训练适配。</p>
+<p class="source">基础组件来源补充：<a href="#ref-rmsnorm" title="Root Mean Square Layer Normalization">[25]</a> <a href="#ref-rope" title="RoFormer: Enhanced Transformer with Rotary Position Embedding">[26]</a> <a href="#ref-swiglu" title="GLU Variants Improve Transformer">[27]</a>；activation clamping 的报告引用为 gpt-oss <a href="#ref-gptoss" title="gpt-oss-120b &amp; gpt-oss-20b Model Card">[28]</a>。出处见报告 §2、§4.2 与参考文献。</p>
+</section>
+<section class="folio dense" id="implementation-scope" data-after="provenance-ledger">
+<div class="chapter">17 / OFFICIAL CODE · IMPLEMENTATION SCOPE</div>
+<h2>报告方案与公开参考实现的对应关系</h2>
+<p>本次代码对照固定在 <strong>df42c109f1defefcbfcedbe7d905718a12266e40</strong>。官方将 inference 目录定位为可读参考实现：它展示前向计算与关键状态，报告则同时描述训练配方和生产服务。</p>
+<div class="table-wrap"><table><thead><tr><th>机制</th><th>报告的部署路径</th><th>该提交的参考实现</th></tr></thead><tbody>
+<tr><td>CSA2 共享</td><td>按 Full / Reindex / Reuse 减少独立缓存和检索</td><td>由两组 source 层和 SharedAttentionRuntime 直接表达</td></tr>
+<tr><td>分层检索</td><td>后续 Reindex 只读取候选池内 K 并评分</td><td>先算全量分数，再施加候选掩码，保留选择规则</td></tr>
+<tr><td>主 KV FP4</td><td>打包保存 E2M1 与 E4M3 scale，读取时还原</td><td>量化往返后写入 BF16 cache，便于可读前向</td></tr>
+<tr><td>CED prefill</td><td>全部提示走 encoder，decoder 处理尾段重放</td><td>输入位置完整走 40 层，cache source 仍按配置共享</td></tr>
+<tr><td>mHC</td><td>系数错位传递，Mega-mHC 融合执行</td><td>展示错位传递语义，mix / norm / pre / post 分步调用</td></tr>
+<tr><td>DSpark</td><td>草稿、接受验证与负载感知长度调度</td><td>草稿与分数 head 完整可读；generate 使用逐 token 采样</td></tr>
+<tr><td>Engram 与缓存服务</td><td>按运行阶段配置预取、RDMA 和多级状态</td><td>GPU 行分片查表，通过 all-reduce 合并结果</td></tr>
+</tbody></table></div>
+<p>因此，本文的机制说明可以用源码核对，生产性能指标采用报告口径。以缓存为例，参考路径下每 rank 的 BF16 全局数组按形状摊销为 <strong>(3/2+1)×(512+128)×2 = 3200 bytes/token</strong>；报告的打包格式为 890 bytes/token。两者还各有 SWA、索引与临时内存开销。</p>
+<p class="source"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/README.md#L1" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/README.md · L1-8]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L554" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L554-580]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L663" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L663-679]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/kernel.py#L184" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/kernel.py · L184-204]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L1241" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L1241-1282]</a>。本次执行静态阅读与配置核对；数值复现和性能实测属于后续验证工作。</p>
+</section>
+<section class="folio" id="code-entrypoints" data-after="implementation-scope">
+<div class="chapter">17 / OFFICIAL CODE · READING MAP</div>
+<h2>沿着问题查代码：发布配置、前向与生成入口</h2>
+<div class="table-wrap"><table><thead><tr><th>要回答的问题</th><th>官方入口</th><th>阅读重点</th></tr></thead><tbody>
+<tr><td>模型有多少层和专家？</td><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/config.json#L1" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[config.json · L1]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/config.json#L1" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/config.json · L1]</a></td><td>text_config 与参考字段的对应关系</td></tr>
+<tr><td>一个 token 经过哪些模块？</td><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L1241" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L1241-1272]</a></td><td>输入 embedding、Engram、40 层、输出 head</td></tr>
+<tr><td>缓存和索引怎样共享？</td><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L722" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L722-788]</a></td><td>_compress_topk_idxs、_compress_kv、forward</td></tr>
+<tr><td>量化与 sparse attention 怎么算？</td><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/kernel.py#L184" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/kernel.py · L184-204]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/kernel.py#L310" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/kernel.py · L310-403]</a></td><td>量化往返、按索引 gather、在线 softmax</td></tr>
+<tr><td>图片怎样进入主干？</td><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/vision.py#L87" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/vision.py · L87-119]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L1228" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L1228-1239]</a></td><td>ViT、3×3 重排、GELU projector、图像槽位</td></tr>
+<tr><td>Effort 怎样进入输入？</td><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/encoding/encoding.py#L390" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[encoding/encoding.py · L390-425]</a></td><td>数值校验、档位映射、thinking 模式前缀</td></tr>
+<tr><td>如何组织基准复测？</td><td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/evaluation/README.md#L1" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[evaluation/README.md · L1]</a></td><td>Pier / DeepSWE 固定版本、scaffold 与环境配置</td></tr>
+</tbody></table></div>
+<h3>发布能力和参考脚本运行参数</h3>
+<p>发布配置的上下文上限为 <strong>1,048,576</strong>，YaRN factor 为 16，原始长度为 65,536。参考 <code>ModelArgs</code> 的运行时缓存上限默认 4096，交互模式将它覆盖为 65,536；部署时需按模型能力、缓存预算与引擎实现选择运行参数。</p>
+<p>配置中的 <code>quant_method=fp8</code> 与 <code>expert_dtype=fp4</code> 共同描述混合精度。路由专家采用打包 FP4 权重，默认线性权重为 FP8，部分归一化、路由与输出运算保留较高精度。</p>
+<p class="source"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L45" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L45-81]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/model.py#L181" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/model.py · L181-233]</a> <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/inference/generate.py#L118" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[inference/generate.py · L118-131]</a>。官方文件的所有链接均固定到上述提交；完整源码与哈希保存在本地核查记录中。</p>
+</section>
+
+<section class="folio" id="assessment">
+<div class="chapter">17 / SYNTHESIS & EVIDENCE BOUNDARIES</div>
+<h2>综合判断与进一步验证的重点</h2>
+<h3>最有力的结论</h3>
+<p>V4.1 将长上下文效率从“让注意力少读一些 token”，推进到<strong>减少状态生成、共享状态、限制后续搜索、降低存储精度、缩短恢复路径</strong>的组合设计。552B 主干和 196B 条件记忆提供容量，CED 使长提示主要走前半网络；训练同时适配这些部署约束。</p>
+<p>Base 的多项代码和知识指标改善，后训练的 Agent 提升更明显。现有实验评价的是架构、数据、优化和系统适配的整体方案；官方参考代码进一步让关键前向机制可被逐项检查。</p>
+<h3>尚未披露、值得补测的材料</h3>
+<div class="table-wrap"><table><thead><tr><th>待补证据</th><th>为什么重要</th></tr></thead><tbody><tr><td>GPU 型号/卡数、训练墙钟时间、GPU-hours、训练 MFU</td><td>45T 与 batch 只能估步数，不能反推出集群规模、时间或成本</td></tr><tr><td>同数据/预算的架构与优化器消融</td><td>隔离 CED、CSA2、Engram、head-wise Muon 与 Sinkhorn 的贡献</td></tr><tr><td>稀疏检索与缓存边界压力测试</td><td>评价池外信息、极长依赖、连续近似恢复的稳健性</td></tr><tr><td>端到端服务对照</td><td>需要同硬件、精度、并发、输入输出长度、TTFT/TPOT 与缓存命中设置</td></tr><tr><td>后训练规模与教师配置</td><td>复现实验需知道任务分布、总 token、RL 预算与教师配方</td></tr></tbody></table></div>
+<h3>版本与公开材料范围</h3>
+<p>正文以所提供的 51 页 PDF 为实验主源，结合 df42c109 提交进行静态代码核查。NL2Repo-Bench 在 PDF Table 3 中为 <strong>65.4</strong>，该提交模型卡为 <strong>64.0</strong>；正文保留 PDF 数值，并记录来源差异，原因尚待官方说明。<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/df42c109f1defefcbfcedbe7d905718a12266e40/README.md#L130" title="固定提交 df42c109f1defefcbfcedbe7d905718a12266e40">[README.md · L130]</a></p>
+<p>发布仓库主要覆盖模型前向、提示编码与评测入口。训练优化器、完整 RL/OPD 流水线、生产 EPD 与持久缓存服务仍以报告披露为依据。公开材料未说明使用 Mooncake，训练卡数、墙钟时间、GPU-hours 和 MFU 也尚未披露。</p>
+<p class="source">核心依据：报告 §6 及全文。<a href="../original/DeepSeek_V41_Tech_Report.pdf#page=37" title="打开原报告第 37 页">[原文 p.37]</a> 主源：<em>DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression</em>（51 页，本地存档）；分析整理日期：2026-09-10。本文为独立技术分析，品牌配色与 logo 用于识别解读对象。</p>
+</section>
+<section class="folio appendix" id="references"><div class="chapter">SOURCES / PRIMARY RESEARCH · 1 OF 3</div><h2>架构与稀疏记忆</h2><p class="small">主报告：<a href="../original/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression</a>，DeepSeek-AI，51 页，本地存档 PDF。<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/tree/main">官方发布仓库</a>。下面列出正文使用的上游论文与官方项目；链接核对日期为 2026-09-10。</p><ol class="references" start="1"><li id="ref-v4"><a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence</a><br><span class="small">CSA/HCA、Muon 与前代系统主源。</span></li><li id="ref-v2"><a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</a><br><span class="small">MLA 的明确上游。</span></li><li id="ref-v3"><a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3 Technical Report</a><br><span class="small">MTP 与 MoE 训练路线背景。</span></li><li id="ref-yoco"><a href="https://arxiv.org/abs/2405.05254">You Only Cache Once: Decoder-Decoder Architectures for Language Models</a><br><span class="small">2024；报告明确说明 CED 受其启发。</span></li><li id="ref-cla"><a href="https://arxiv.org/abs/2405.12981">Reducing Transformer Key-Value Cache Size with Cross-Layer Attention</a><br><span class="small">2024；跨层 KV 共享背景。</span></li><li id="ref-indexcache"><a href="https://arxiv.org/abs/2603.12201">IndexCache: Accelerating Sparse Attention via Cross-Layer Index Reuse</a><br><span class="small">2026；索引跨层复用，相关工作。</span></li><li id="ref-yoio"><a href="https://arxiv.org/abs/2606.06467">You Only Index Once: Cross-Layer Sparse Attention with Shared Routing</a><br><span class="small">2026；跨层 KV/路由共享，相关工作。</span></li><li id="ref-hysparse"><a href="https://arxiv.org/abs/2602.03560">HySparse: A Hybrid Sparse Attention Architecture with Oracle Token Selection and KV Cache Sharing</a><br><span class="small">2026；从 full-attention 层向稀疏层共享，相关工作。</span></li><li id="ref-hisa"><a href="https://arxiv.org/abs/2603.28458">HISA: Efficient Hierarchical Indexing for Fine-Grained Sparse Attention</a><br><span class="small">2026；粗筛块后精排 token，相关工作。</span></li><li id="ref-powerattention"><a href="https://arxiv.org/abs/2503.03588">PowerAttention: Exponentially Scaling of Receptive Fields for Effective Sparse Attention</a><br><span class="small">2025；报告用于说明有效感受野观察。</span></li><li id="ref-mhc"><a href="https://arxiv.org/abs/2512.24880">mHC: Manifold-Constrained Hyper-Connections</a><br><span class="small">2025-12 首次提交；Single-Pass mHC 的明确上游。</span></li><li id="ref-engram"><a href="https://arxiv.org/abs/2601.07372">Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models</a><br><span class="small">Engram；V4.1 明确采用并修改。</span></li></ol></section><section class="folio appendix" id="references-2"><div class="chapter">SOURCES / PRIMARY RESEARCH · 2 OF 3</div><h2>结构扩展、优化与视觉训练</h2><ol class="references" start="13"><li id="ref-dspark"><a href="https://arxiv.org/abs/2607.05147">DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation</a><br><span class="small">2026；草稿、置信度与负载感知调度。</span></li><li id="ref-moe"><a href="https://arxiv.org/abs/2401.06066">DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models</a><br><span class="small">细粒度专家与共享专家的上游。</span></li><li id="ref-balance"><a href="https://arxiv.org/abs/2408.15664">Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts</a><br><span class="small">路由偏置式负载均衡；V4.1 扩展至分模态偏置。</span></li><li id="ref-nvfp4"><a href="https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/">Introducing NVFP4 for Efficient and Accurate Low-Precision Inference</a><br><span class="small">NVIDIA 官方格式说明；V4.1 主 KV 删除二级 global scale。</span></li><li id="ref-mx"><a href="https://arxiv.org/abs/2310.10537">Microscaling Data Formats for Deep Learning</a><br><span class="small">MX 数据格式原始工作；MXFP4 用于 V4.1 索引器。</span></li><li id="ref-muon"><a href="https://github.com/KellerJordan/Muon">Muon: An optimizer for hidden layers in neural networks</a><br><span class="small">原始项目；矩阵更新方向处理。</span></li><li id="ref-moonlight"><a href="https://arxiv.org/abs/2502.16982">Muon is Scalable for LLM Training</a><br><span class="small">Moonlight；大规模训练与更新尺度配置。</span></li><li id="ref-sinkgd"><a href="https://arxiv.org/abs/2502.06742">Gradient Multi-Normalization for Stateless and Scalable LLM Training</a><br><span class="small">SinkGD；报告会议版题名为 Gradient Multi-Normalization for Efficient LLM Training。</span></li><li id="ref-glm5"><a href="https://arxiv.org/abs/2602.15763">GLM-5: from Vibe Coding to Agentic Engineering</a><br><span class="small">报告引用其 head-wise Muon 经验与异步训练。</span></li><li id="ref-k3"><a href="https://arxiv.org/abs/2607.24653">Kimi K3: Open Frontier Intelligence</a><br><span class="small">报告引用其 head-wise Muon 经验，非直接实现归属证据。</span></li><li id="ref-vit"><a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale</a><br><span class="small">ViT；DeepSeekViT 架构基础。</span></li><li id="ref-siglip"><a href="https://arxiv.org/abs/2303.15343">Sigmoid Loss for Language Image Pre-Training</a><br><span class="small">SigLIP；视觉对比预训练损失。</span></li></ol></section><section class="folio appendix" id="references-3"><div class="chapter">SOURCES / PRIMARY RESEARCH · 3 OF 3</div><h2>基础原语与系统实现</h2><ol class="references" start="25"><li id="ref-rmsnorm"><a href="https://arxiv.org/abs/1910.07467">Root Mean Square Layer Normalization</a><br><span class="small">RMSNorm 基础原语。</span></li><li id="ref-rope"><a href="https://arxiv.org/abs/2104.09864">RoFormer: Enhanced Transformer with Rotary Position Embedding</a><br><span class="small">RoPE 基础原语；不将二维变体实现直接归属于原论文。</span></li><li id="ref-swiglu"><a href="https://arxiv.org/abs/2002.05202">GLU Variants Improve Transformer</a><br><span class="small">SwiGLU 的上游。</span></li><li id="ref-gptoss"><a href="https://arxiv.org/abs/2508.10925">gpt-oss-120b &amp; gpt-oss-20b Model Card</a><br><span class="small">报告对 SwiGLU clamping 的引用来源。</span></li><li id="ref-longcat"><a href="https://arxiv.org/abs/2511.00279">LongCat-Flash-Omni Technical Report</a><br><span class="small">解耦视觉编码器训练设计。</span></li><li id="ref-k25"><a href="https://arxiv.org/abs/2602.02276">Kimi K2.5: Visual Agentic Intelligence</a><br><span class="small">报告引用的多模态训练与异步基础设施。</span></li><li id="ref-smolvlm"><a href="https://arxiv.org/abs/2504.05299">SmolVLM: Redefining small and efficient multimodal models</a><br><span class="small">报告用于交错图文质量评分。</span></li><li id="ref-opd"><a href="https://thinkingmachines.ai/blog/on-policy-distillation/">On-Policy Distillation</a><br><span class="small">Thinking Machines Lab 原始方法说明；V4.1 报告引用。</span></li><li id="ref-flashmla"><a href="https://github.com/deepseek-ai/FlashMLA">FlashMLA · official repository</a><br><span class="small">高效 MLA / 稀疏注意力算子。</span></li><li id="ref-deepgemm"><a href="https://github.com/deepseek-ai/DeepGEMM">DeepGEMM · official repository</a><br><span class="small">GEMM 与报告所述 Mega 系列融合。</span></li><li id="ref-tile"><a href="https://github.com/deepseek-ai/TileKernels">TileKernels · official repository</a><br><span class="small">TileLang 算子库。</span></li><li id="ref-deepselect"><a href="https://github.com/deepseek-ai/DeepSelect">DeepSelect · official repository</a><br><span class="small">Top-K 与 sampling 算子。</span></li></ol></section><div class="endnote">DeepSeek-V4.1-Flash · 技术报告笔记<br>HTML 与 PDF 同源；原图、数据及术语归各原始作者所有。</div></main></div><script>const p=document.getElementById('progress');const links=[...document.querySelectorAll('aside nav a')];function update(){p.style.width=(100*window.scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%';let active=links[0];for(const a of links){if(document.querySelector(a.getAttribute('href')).getBoundingClientRect().top<160)active=a;}for(const a of links)a.classList.toggle('active',a===active);}addEventListener('scroll',update,{passive:true});update();document.fonts.ready.then(()=>{window.reportReady=true;});</script></body></html>
