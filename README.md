@@ -38,6 +38,12 @@
       <td><a href="https://aceee-1222.github.io/technical-report-notes/Qwen/Qwen3.8-Flash-Next/analysis/qwen3.8-flash-next-analysis.html">HTML 分析</a></td>
       <td><a href="Qwen/Qwen3.8-Flash-Next/analysis/qwen3.8-flash-next-analysis.pdf">PDF 分析</a></td>
     </tr>
+    <tr>
+      <td>Xiaomi</td>
+      <td>MiMo-V2.6</td>
+      <td><a href="https://aceee-1222.github.io/technical-report-notes/Xiaomi/MiMo-V2.6/analysis/mimo-v2.6-analysis.html">HTML 分析</a></td>
+      <td><a href="Xiaomi/MiMo-V2.6/analysis/mimo-v2.6-analysis.pdf">PDF 分析</a></td>
+    </tr>
   </tbody>
 </table>
 

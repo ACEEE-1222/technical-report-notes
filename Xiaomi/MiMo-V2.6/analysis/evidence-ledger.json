@@ -1,0 +1,830 @@
+{
+  "date": "2026-09-23",
+  "snapshots": [
+    {
+      "variant": "pro",
+      "revision": "73875d00b30a89ef8cc353a0b60b0e9f9561952d",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "a9dc00e2a0c2c172efd198f42e81e41c95472021b57c65366c06587d44038b62"
+        },
+        {
+          "file": "modeling_mimo_v2.py",
+          "sha256": "a8c3cb3aae473bcc15f023010547c919f15eba6546e6ed7efb61a8937b12f3ad"
+        },
+        {
+          "file": "configuration_mimo_v2.py",
+          "sha256": "773062ac9850b908eb54751b3e4dbe00e653c0e80595599409e97d0c1af2ce3e"
+        },
+        {
+          "file": "dflash/config.json",
+          "sha256": "84addf4aa8d216f15715b571ba045ae06e341eb7ac646ba4db940bad5ffaad3f"
+        },
+        {
+          "file": "dflash/dflash.py",
+          "sha256": "da5ab1738b954800950405131f1d1d97c3345f37e32676d511d3a25dfddd9d75"
+        },
+        {
+          "file": "audio_tokenizer/config.json",
+          "sha256": "e0702adae37947e0c980c38bae58ffa0d48bd492d523afe814aa4d73f008c7d1"
+        }
+      ]
+    },
+    {
+      "variant": "flash",
+      "revision": "5711b268169967567844e1e560e8a3966da959b1",
+      "files": [
+        {
+          "file": "config.json",
+          "sha256": "61bea4a0f7a0dd8969f8cae528761e26b697dd12ff63e98804c3f0945492e621"
+        },
+        {
+          "file": "modeling_mimo_v2.py",
+          "sha256": "a8c3cb3aae473bcc15f023010547c919f15eba6546e6ed7efb61a8937b12f3ad"
+        },
+        {
+          "file": "configuration_mimo_v2.py",
+          "sha256": "773062ac9850b908eb54751b3e4dbe00e653c0e80595599409e97d0c1af2ce3e"
+        },
+        {
+          "file": "dflash/config.json",
+          "sha256": "3a65305bd8d9a8bef6ca46866567be1c56f0a867fc802f4749f1333a976590ef"
+        },
+        {
+          "file": "dflash/dflash.py",
+          "sha256": "da5ab1738b954800950405131f1d1d97c3345f37e32676d511d3a25dfddd9d75"
+        },
+        {
+          "file": "audio_tokenizer/config.json",
+          "sha256": "e0702adae37947e0c980c38bae58ffa0d48bd492d523afe814aa4d73f008c7d1"
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "reading",
+      "title": "一条主线：把长任务 RL 做成可扩展的学习系统",
+      "evidenceLinks": [
+        "#architecture",
+        "#pretrain",
+        "#rl-scale",
+        "#environments",
+        "#results",
+        "#infra",
+        "#open9b",
+        "#provenance",
+        "original/MiMo_V2_6_technical_report.pdf#page=3",
+        "original/MiMo_V2_6_technical_report.pdf#page=36",
+        "https://mimo.mi.com/docs/en-US/news/latest/v2-6"
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "1.1 全景：统一 token 流上的多模态 MoE",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=5",
+        "original/MiMo_V2_6_technical_report.pdf#page=4",
+        "original/MiMo_V2_6_technical_report.pdf#page=5",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L1756"
+      ]
+    },
+    {
+      "id": "model-spec",
+      "title": "1.2 两款模型：参数、计算与层数",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=4",
+        "original/MiMo_V2_6_technical_report.pdf#page=6",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/config.json#L1",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/blob/5711b268169967567844e1e560e8a3966da959b1/config.json#L1"
+      ]
+    },
+    {
+      "id": "layers",
+      "title": "1.3 逐层配置：局部层与全局层如何交错",
+      "evidenceLinks": [
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/config.json#L1",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/blob/5711b268169967567844e1e560e8a3966da959b1/config.json#L1",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L394"
+      ]
+    },
+    {
+      "id": "qkv",
+      "title": "1.4 走一遍 Pro 注意力：Q、K、V 的形状",
+      "evidenceLinks": [
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L220",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/config.json#L1",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/blob/5711b268169967567844e1e560e8a3966da959b1/config.json#L1"
+      ]
+    },
+    {
+      "id": "sink",
+      "title": "1.5 SWA 与 learnable sink：局部注意力的退出通道",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=4",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L70",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L713"
+      ]
+    },
+    {
+      "id": "rope",
+      "title": "1.6 位置编码：192 维 key 中，64 维做旋转",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=7",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L445",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L220",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/config.json#L1"
+      ]
+    },
+    {
+      "id": "kv",
+      "title": "1.7 长上下文成本：按配置估算 KV 缓存",
+      "evidenceLinks": [
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/config.json#L1",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/blob/5711b268169967567844e1e560e8a3966da959b1/config.json#L1",
+        "original/MiMo_V2_6_technical_report.pdf#page=4"
+      ]
+    },
+    {
+      "id": "moe",
+      "title": "1.8 MoE 路由：选专家与算权重两个动作",
+      "evidenceLinks": [
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L120",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L135",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L187",
+        "original/MiMo_V2_6_technical_report.pdf#page=23"
+      ]
+    },
+    {
+      "id": "vision",
+      "title": "1.9 视觉编码：二维图像沿行与列两条路径流动",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=4",
+        "original/MiMo_V2_6_technical_report.pdf#page=6",
+        "https://arxiv.org/abs/2608.28383",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L783"
+      ]
+    },
+    {
+      "id": "vision-tokens",
+      "title": "1.10 视觉压缩：从 patch 数换算语言 token 数",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=6",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L613",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L768",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L878"
+      ]
+    },
+    {
+      "id": "audio",
+      "title": "1.11 音频前端：先保留细节，再降低语言侧频率",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=5",
+        "original/MiMo_V2_6_technical_report.pdf#page=6",
+        "https://arxiv.org/abs/2512.23808",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/audio_tokenizer/config.json#L1",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L1374"
+      ]
+    },
+    {
+      "id": "audio-code",
+      "title": "1.12 音频代码：10 秒声音变成约 63 个 token",
+      "evidenceLinks": [
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L919",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L974",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/config.json#L1",
+        "original/MiMo_V2_6_technical_report.pdf#page=6"
+      ]
+    },
+    {
+      "id": "draft",
+      "title": "1.13 DFlash：一次提出一块 token，由主模型验证",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=5",
+        "original/MiMo_V2_6_technical_report.pdf#page=32",
+        "https://arxiv.org/abs/2602.06036",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/dflash/config.json#L1",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/blob/5711b268169967567844e1e560e8a3966da959b1/dflash/config.json#L1",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/dflash/dflash.py#L195",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/dflash/dflash.py#L271"
+      ]
+    },
+    {
+      "id": "draft-eval",
+      "title": "1.14 草稿块越长，吞吐为什么未必越高",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=5",
+        "original/MiMo_V2_6_technical_report.pdf#page=32",
+        "original/MiMo_V2_6_technical_report.pdf#page=33",
+        "https://arxiv.org/abs/2602.06036",
+        "https://arxiv.org/abs/2505.07608",
+        "https://arxiv.org/abs/2412.19437",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/dflash/config.json#L1"
+      ]
+    },
+    {
+      "id": "pretrain",
+      "title": "2.1 数据规模：先区分模型，再区分训练阶段",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=6",
+        "original/MiMo_V2_6_technical_report.pdf#page=7"
+      ]
+    },
+    {
+      "id": "muown",
+      "title": "2.2 Muown：控制更新方向，也控制矩阵行尺度",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=7",
+        "original/MiMo_V2_6_technical_report.pdf#page=21",
+        "https://kellerjordan.github.io/posts/muon/",
+        "https://arxiv.org/abs/2502.16982",
+        "https://arxiv.org/abs/2605.10797"
+      ]
+    },
+    {
+      "id": "quant-prep",
+      "title": "2.3 MXFP4 QAT：把部署数值条件提前放进训练",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=7",
+        "original/MiMo_V2_6_technical_report.pdf#page=31",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/config.json#L1",
+        "https://github.com/vllm-project/humming/releases/tag/v0.1.15"
+      ]
+    },
+    {
+      "id": "rl-scale",
+      "title": "3.1 把 RL 的账算清：样本、token、美元与时间",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=8",
+        "original/MiMo_V2_6_technical_report.pdf#page=8",
+        "original/MiMo_V2_6_technical_report.pdf#page=9",
+        "original/MiMo_V2_6_technical_report.pdf#page=20",
+        "original/MiMo_V2_6_technical_report.pdf#page=24"
+      ]
+    },
+    {
+      "id": "rl-objective",
+      "title": "3.2 目标函数：一个 prompt 内先聚合，再对任务平均",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=8",
+        "original/MiMo_V2_6_technical_report.pdf#page=9",
+        "original/MiMo_V2_6_technical_report.pdf#page=20",
+        "https://arxiv.org/abs/2402.03300"
+      ]
+    },
+    {
+      "id": "async-objective",
+      "title": "3.3 异步策略差异：保留生成时概率，丢弃极端比值",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=9",
+        "original/MiMo_V2_6_technical_report.pdf#page=20",
+        "original/MiMo_V2_6_technical_report.pdf#page=21",
+        "https://arxiv.org/abs/2501.12599"
+      ]
+    },
+    {
+      "id": "environments",
+      "title": "4.1 环境扩展：把真实工作变成可重复的任务",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=9",
+        "original/MiMo_V2_6_technical_report.pdf#page=10",
+        "original/MiMo_V2_6_technical_report.pdf#page=11",
+        "original/MiMo_V2_6_technical_report.pdf#page=21",
+        "https://arxiv.org/abs/2609.22068"
+      ]
+    },
+    {
+      "id": "env-audit",
+      "title": "4.2 代码与通用环境：先让评价本身可靠",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=12",
+        "original/MiMo_V2_6_technical_report.pdf#page=10",
+        "original/MiMo_V2_6_technical_report.pdf#page=11",
+        "original/MiMo_V2_6_technical_report.pdf#page=12",
+        "original/MiMo_V2_6_technical_report.pdf#page=13"
+      ]
+    },
+    {
+      "id": "harness",
+      "title": "4.3 多 harness：让能力跨工具外壳迁移",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=13",
+        "original/MiMo_V2_6_technical_report.pdf#page=14",
+        "original/MiMo_V2_6_technical_report.pdf#page=15",
+        "original/MiMo_V2_6_technical_report.pdf#page=21",
+        "original/MiMo_V2_6_technical_report.pdf#page=23"
+      ]
+    },
+    {
+      "id": "reward-reliability",
+      "title": "4.4 奖励可靠性：训练前修环境，训练中审轨迹",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=16",
+        "original/MiMo_V2_6_technical_report.pdf#page=15",
+        "original/MiMo_V2_6_technical_report.pdf#page=16",
+        "original/MiMo_V2_6_technical_report.pdf#page=17"
+      ]
+    },
+    {
+      "id": "grs",
+      "title": "4.5 GRS：通过测试以后，继续给成功分层",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=17",
+        "original/MiMo_V2_6_technical_report.pdf#page=16",
+        "original/MiMo_V2_6_technical_report.pdf#page=17"
+      ]
+    },
+    {
+      "id": "gar",
+      "title": "4.6 GAR：保留成功的总激励，奖励更好的解法",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=17",
+        "original/MiMo_V2_6_technical_report.pdf#page=18"
+      ]
+    },
+    {
+      "id": "gar-engineering",
+      "title": "4.7 GAR 的执行与消融：比较产物，也比较代价",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=19",
+        "original/MiMo_V2_6_technical_report.pdf#page=18",
+        "original/MiMo_V2_6_technical_report.pdf#page=19"
+      ]
+    },
+    {
+      "id": "length-penalty",
+      "title": "4.8 相对长度约束：给更长探索留一段免费空间",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=19",
+        "original/MiMo_V2_6_technical_report.pdf#page=20"
+      ]
+    },
+    {
+      "id": "token-penalty",
+      "title": "4.9 Token 级塑形：把问题行为定位到具体片段",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=19",
+        "original/MiMo_V2_6_technical_report.pdf#page=20",
+        "original/MiMo_V2_6_technical_report.pdf#page=27"
+      ]
+    },
+    {
+      "id": "results",
+      "title": "5.1 主实验：同一混合 RL run 中提升多个领域",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=22",
+        "original/MiMo_V2_6_technical_report.pdf#page=20",
+        "original/MiMo_V2_6_technical_report.pdf#page=21",
+        "original/MiMo_V2_6_technical_report.pdf#page=22"
+      ]
+    },
+    {
+      "id": "score-table",
+      "title": "5.2 代表性结果：公开任务与内部任务并列阅读",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=21",
+        "original/MiMo_V2_6_technical_report.pdf#page=26"
+      ]
+    },
+    {
+      "id": "harness-results",
+      "title": "5.3 跨 harness 泛化：更换工具外壳后仍有收益",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=23",
+        "original/MiMo_V2_6_technical_report.pdf#page=22",
+        "original/MiMo_V2_6_technical_report.pdf#page=23"
+      ]
+    },
+    {
+      "id": "router-freeze",
+      "title": "5.4 为什么冻结 router：保住专家负载的可训练性",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=24",
+        "original/MiMo_V2_6_technical_report.pdf#page=23",
+        "original/MiMo_V2_6_technical_report.pdf#page=24"
+      ]
+    },
+    {
+      "id": "failures",
+      "title": "5.5 运行时间线：系统故障也是训练结果的一部分",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=24",
+        "original/MiMo_V2_6_technical_report.pdf#page=24",
+        "original/MiMo_V2_6_technical_report.pdf#page=25"
+      ]
+    },
+    {
+      "id": "mopd",
+      "title": "5.6 MOPD2：把多领域教师能力汇入学生",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=25",
+        "original/MiMo_V2_6_technical_report.pdf#page=25",
+        "original/MiMo_V2_6_technical_report.pdf#page=26",
+        "https://arxiv.org/abs/2606.30406",
+        "https://arxiv.org/abs/2607.04763"
+      ]
+    },
+    {
+      "id": "prefix-example",
+      "title": "5.7 前缀条件蒸馏：一条三轮轨迹，三个学习入口",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=25",
+        "original/MiMo_V2_6_technical_report.pdf#page=26",
+        "https://arxiv.org/abs/2606.30406",
+        "https://arxiv.org/abs/2607.04763"
+      ]
+    },
+    {
+      "id": "infra",
+      "title": "6.1 系统全景：让推理、环境、评价与训练同时流动",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=28",
+        "original/MiMo_V2_6_technical_report.pdf#page=26",
+        "original/MiMo_V2_6_technical_report.pdf#page=27",
+        "original/MiMo_V2_6_technical_report.pdf#page=28",
+        "original/MiMo_V2_6_technical_report.pdf#page=33",
+        "https://github.com/sgl-project/sglang",
+        "https://github.com/NVIDIA/Megatron-LM",
+        "https://github.com/XiaomiMiMo/uni-agent/tree/c63e0b01c375ebede95e01fe92bc367df24e5bf3",
+        "https://github.com/XiaomiMiMo/verl"
+      ]
+    },
+    {
+      "id": "hierarchy",
+      "title": "6.2 四层轨迹结构：任务组、执行、上下文与片段",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=26",
+        "original/MiMo_V2_6_technical_report.pdf#page=27"
+      ]
+    },
+    {
+      "id": "harness-pool",
+      "title": "6.3 Harness Pool：用长驻宿主管理大量环境",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=27",
+        "original/MiMo_V2_6_technical_report.pdf#page=28"
+      ]
+    },
+    {
+      "id": "payload",
+      "title": "6.4 Payload Porter：大数据留在数据面，调度只传索引",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=28",
+        "original/MiMo_V2_6_technical_report.pdf#page=29",
+        "https://arxiv.org/abs/2507.01663"
+      ]
+    },
+    {
+      "id": "mixer",
+      "title": "6.5 Sample Mixer：把目标分布换成实际发任务预算",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=30",
+        "original/MiMo_V2_6_technical_report.pdf#page=29",
+        "original/MiMo_V2_6_technical_report.pdf#page=30"
+      ]
+    },
+    {
+      "id": "mixer-scheduler",
+      "title": "6.6 调度权重：兼顾目标比例与当前缺口",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=31",
+        "original/MiMo_V2_6_technical_report.pdf#page=29",
+        "original/MiMo_V2_6_technical_report.pdf#page=30",
+        "original/MiMo_V2_6_technical_report.pdf#page=31"
+      ]
+    },
+    {
+      "id": "cache",
+      "title": "6.7 两级 KV 与预测派发：让等待工具的轨迹让出 HBM",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=30",
+        "original/MiMo_V2_6_technical_report.pdf#page=31",
+        "original/MiMo_V2_6_technical_report.pdf#page=32"
+      ]
+    },
+    {
+      "id": "consistency",
+      "title": "6.8 三层训练—推理一致性：权重、路由、采样集合",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=31",
+        "original/MiMo_V2_6_technical_report.pdf#page=32",
+        "https://arxiv.org/abs/2510.11370",
+        "https://arxiv.org/abs/2512.02556",
+        "https://github.com/vllm-project/humming/releases/tag/v0.1.15"
+      ]
+    },
+    {
+      "id": "optimization-matrix",
+      "title": "6.9 从五个维度看：具体优化落在哪一层",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=29",
+        "original/MiMo_V2_6_technical_report.pdf#page=30",
+        "original/MiMo_V2_6_technical_report.pdf#page=31",
+        "original/MiMo_V2_6_technical_report.pdf#page=32",
+        "original/MiMo_V2_6_technical_report.pdf#page=33"
+      ]
+    },
+    {
+      "id": "open9b",
+      "title": "7.1 9B 开放基线：先蒸馏任务能力，再进行专项 RL",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=33",
+        "original/MiMo_V2_6_technical_report.pdf#page=34",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B"
+      ]
+    },
+    {
+      "id": "open9b-results",
+      "title": "7.2 开放实验：SFT 提供起点，RL 继续改进",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=34",
+        "original/MiMo_V2_6_technical_report.pdf#page=35",
+        "original/MiMo_V2_6_technical_report.pdf#page=36"
+      ]
+    },
+    {
+      "id": "open9b-visual",
+      "title": "7.3 视觉案例：设计质量如何随训练改变",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=37",
+        "original/MiMo_V2_6_technical_report.pdf#page=35",
+        "original/MiMo_V2_6_technical_report.pdf#page=36",
+        "original/MiMo_V2_6_technical_report.pdf#page=37"
+      ]
+    },
+    {
+      "id": "open-code",
+      "title": "7.4 公开代码入口：模型参考实现与训练实验栈",
+      "evidenceLinks": [
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/tree/73875d00b30a89ef8cc353a0b60b0e9f9561952d",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/tree/5711b268169967567844e1e560e8a3966da959b1",
+        "https://github.com/XiaomiMiMo/uni-agent/tree/c63e0b01c375ebede95e01fe92bc367df24e5bf3",
+        "https://github.com/XiaomiMiMo/verl",
+        "https://github.com/XiaomiMiMo/mimoagent",
+        "https://github.com/XiaomiMiMo/uni-agent/tree/c63e0b01c375ebede95e01fe92bc367df24e5bf3",
+        "https://github.com/XiaomiMiMo/uni-agent/blob/c63e0b01c375ebede95e01fe92bc367df24e5bf3/examples/mini_swe_agent/run_train.sh",
+        "original/MiMo_V2_6_technical_report.pdf#page=33"
+      ]
+    },
+    {
+      "id": "provenance",
+      "title": "8.1 技术路线：明确继承与结构关联分开标注",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=4",
+        "original/MiMo_V2_6_technical_report.pdf#page=6",
+        "original/MiMo_V2_6_technical_report.pdf#page=7",
+        "original/MiMo_V2_6_technical_report.pdf#page=9",
+        "original/MiMo_V2_6_technical_report.pdf#page=25",
+        "original/MiMo_V2_6_technical_report.pdf#page=32",
+        "https://arxiv.org/abs/2305.13245"
+      ]
+    },
+    {
+      "id": "provenance-table",
+      "title": "8.2 关键技术溯源：从哪个问题演进到当前实现",
+      "evidenceLinks": [
+        "https://arxiv.org/abs/2601.02780",
+        "https://arxiv.org/abs/2608.28383",
+        "https://arxiv.org/abs/2512.23808",
+        "https://arxiv.org/abs/2505.07608",
+        "https://arxiv.org/abs/2412.19437",
+        "https://arxiv.org/abs/2602.06036",
+        "https://kellerjordan.github.io/posts/muon/",
+        "https://arxiv.org/abs/2605.10797",
+        "https://arxiv.org/abs/2402.03300",
+        "https://arxiv.org/abs/2503.14476",
+        "https://arxiv.org/abs/2501.12599",
+        "https://arxiv.org/abs/2510.11370",
+        "https://arxiv.org/abs/2512.02556",
+        "https://arxiv.org/abs/2606.30406",
+        "https://arxiv.org/abs/2607.04763",
+        "original/MiMo_V2_6_technical_report.pdf#page=37",
+        "original/MiMo_V2_6_technical_report.pdf#page=38",
+        "original/MiMo_V2_6_technical_report.pdf#page=39",
+        "original/MiMo_V2_6_technical_report.pdf#page=40",
+        "original/MiMo_V2_6_technical_report.pdf#page=41",
+        "original/MiMo_V2_6_technical_report.pdf#page=42",
+        "original/MiMo_V2_6_technical_report.pdf#page=43"
+      ]
+    },
+    {
+      "id": "code-audit",
+      "title": "8.3 代码证据索引：把判断固定到文件和版本",
+      "evidenceLinks": [
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L70",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L220",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L120",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L135",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L394",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L613",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L768",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L843",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L919",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L1374",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/modeling_mimo_v2.py#L1756",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/dflash/dflash.py#L195",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/dflash/dflash.py#L271",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/73875d00b30a89ef8cc353a0b60b0e9f9561952d/config.json#L1",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/blob/5711b268169967567844e1e560e8a3966da959b1/config.json#L1",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/tree/73875d00b30a89ef8cc353a0b60b0e9f9561952d",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/tree/5711b268169967567844e1e560e8a3966da959b1",
+        "https://github.com/XiaomiMiMo/uni-agent/tree/c63e0b01c375ebede95e01fe92bc367df24e5bf3"
+      ]
+    },
+    {
+      "id": "assessment",
+      "title": "8.4 综合判断：有效反馈与系统吞吐共同决定扩展空间",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=19",
+        "original/MiMo_V2_6_technical_report.pdf#page=23",
+        "original/MiMo_V2_6_technical_report.pdf#page=24",
+        "original/MiMo_V2_6_technical_report.pdf#page=33",
+        "original/MiMo_V2_6_technical_report.pdf#page=36"
+      ]
+    },
+    {
+      "id": "glossary",
+      "title": "8.5 术语速查：用工程动作记住缩写",
+      "evidenceLinks": [
+        "original/MiMo_V2_6_technical_report.pdf#page=4",
+        "original/MiMo_V2_6_technical_report.pdf#page=8",
+        "original/MiMo_V2_6_technical_report.pdf#page=17",
+        "original/MiMo_V2_6_technical_report.pdf#page=25",
+        "original/MiMo_V2_6_technical_report.pdf#page=28",
+        "original/MiMo_V2_6_technical_report.pdf#page=32"
+      ]
+    },
+    {
+      "id": "references",
+      "title": "来源与延伸阅读 · 1",
+      "evidenceLinks": [
+        "https://mimo.mi.com/docs/en-US/news/latest/v2-6",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/tree/73875d00b30a89ef8cc353a0b60b0e9f9561952d",
+        "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/tree/5711b268169967567844e1e560e8a3966da959b1",
+        "https://arxiv.org/abs/2505.07608",
+        "https://arxiv.org/abs/2601.02780",
+        "https://arxiv.org/abs/2506.03569",
+        "https://arxiv.org/abs/2512.23808",
+        "https://arxiv.org/abs/2608.28383",
+        "https://arxiv.org/abs/2602.06036",
+        "https://kellerjordan.github.io/posts/muon/",
+        "original/MiMo_V2_6_technical_report.pdf#page=37",
+        "original/MiMo_V2_6_technical_report.pdf#page=43"
+      ]
+    },
+    {
+      "id": "references-10",
+      "title": "来源与延伸阅读 · 2",
+      "evidenceLinks": [
+        "https://arxiv.org/abs/2502.16982",
+        "https://arxiv.org/abs/2605.10797",
+        "https://arxiv.org/abs/2402.03300",
+        "https://arxiv.org/abs/2503.14476",
+        "https://arxiv.org/abs/2501.12599",
+        "https://arxiv.org/abs/2510.11370",
+        "https://arxiv.org/abs/2512.02556",
+        "https://arxiv.org/abs/2412.19437",
+        "https://arxiv.org/abs/2606.30406",
+        "https://arxiv.org/abs/2607.04763",
+        "original/MiMo_V2_6_technical_report.pdf#page=37",
+        "original/MiMo_V2_6_technical_report.pdf#page=43"
+      ]
+    },
+    {
+      "id": "references-20",
+      "title": "来源与延伸阅读 · 3",
+      "evidenceLinks": [
+        "https://arxiv.org/abs/2609.22068",
+        "https://github.com/sgl-project/sglang",
+        "https://github.com/NVIDIA/Megatron-LM",
+        "https://github.com/vllm-project/humming/releases/tag/v0.1.15",
+        "https://arxiv.org/abs/2507.01663",
+        "https://github.com/XiaomiMiMo/uni-agent/tree/c63e0b01c375ebede95e01fe92bc367df24e5bf3",
+        "https://github.com/XiaomiMiMo/verl",
+        "https://github.com/XiaomiMiMo/mimoagent",
+        "https://www.mi.com/global/about/",
+        "original/MiMo_V2_6_technical_report.pdf#page=37",
+        "original/MiMo_V2_6_technical_report.pdf#page=43"
+      ]
+    }
+  ],
+  "references": {
+    "official": [
+      "MiMo-V2.6 官方发布",
+      "https://mimo.mi.com/docs/en-US/news/latest/v2-6"
+    ],
+    "pro": [
+      "MiMo-V2.6-Pro-RL 官方模型库",
+      "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/tree/73875d00b30a89ef8cc353a0b60b0e9f9561952d"
+    ],
+    "flash": [
+      "MiMo-V2.6-Flash-RL 官方模型库",
+      "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL/tree/5711b268169967567844e1e560e8a3966da959b1"
+    ],
+    "mimo7": [
+      "MiMo: Unlocking the Reasoning Potential of Language Model",
+      "https://arxiv.org/abs/2505.07608"
+    ],
+    "mimov2": [
+      "MiMo-V2-Flash Technical Report",
+      "https://arxiv.org/abs/2601.02780"
+    ],
+    "mimovl": [
+      "MiMo-VL Technical Report",
+      "https://arxiv.org/abs/2506.03569"
+    ],
+    "audio": [
+      "MiMo-Audio Technical Report",
+      "https://arxiv.org/abs/2512.23808"
+    ],
+    "vit": [
+      "Semantic Head Specialization Guides Hybrid ViT Attention for Multimodal LLMs",
+      "https://arxiv.org/abs/2608.28383"
+    ],
+    "dflash": [
+      "DFlash: Block Diffusion for Flash Speculative Decoding",
+      "https://arxiv.org/abs/2602.06036"
+    ],
+    "muon": [
+      "Muon: An optimizer for hidden layers in neural networks",
+      "https://kellerjordan.github.io/posts/muon/"
+    ],
+    "moonlight": [
+      "Muon is Scalable for LLM Training",
+      "https://arxiv.org/abs/2502.16982"
+    ],
+    "muown": [
+      "Muown",
+      "https://arxiv.org/abs/2605.10797"
+    ],
+    "grpo": [
+      "DeepSeekMath / GRPO",
+      "https://arxiv.org/abs/2402.03300"
+    ],
+    "dapo": [
+      "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+      "https://arxiv.org/abs/2503.14476"
+    ],
+    "k15": [
+      "Kimi k1.5: Scaling Reinforcement Learning with LLMs",
+      "https://arxiv.org/abs/2501.12599"
+    ],
+    "r3": [
+      "R3: Rollout Routing Replay",
+      "https://arxiv.org/abs/2510.11370"
+    ],
+    "v32": [
+      "DeepSeek-V3.2 Technical Report",
+      "https://arxiv.org/abs/2512.02556"
+    ],
+    "v3": [
+      "DeepSeek-V3 Technical Report",
+      "https://arxiv.org/abs/2412.19437"
+    ],
+    "mopd": [
+      "MOPD: Multi-Teacher On-Policy Distillation",
+      "https://arxiv.org/abs/2606.30406"
+    ],
+    "reopd": [
+      "ReOPD / Prefix-Replayed On-Policy Distillation",
+      "https://arxiv.org/abs/2607.04763"
+    ],
+    "midas": [
+      "CodeMidas",
+      "https://arxiv.org/abs/2609.22068"
+    ],
+    "sglang": [
+      "SGLang 官方仓库",
+      "https://github.com/sgl-project/sglang"
+    ],
+    "megatron": [
+      "Megatron-LM 官方仓库",
+      "https://github.com/NVIDIA/Megatron-LM"
+    ],
+    "humming": [
+      "Humming v0.1.15",
+      "https://github.com/vllm-project/humming/releases/tag/v0.1.15"
+    ],
+    "asyncflow": [
+      "AsyncFlow",
+      "https://arxiv.org/abs/2507.01663"
+    ],
+    "uni": [
+      "XiaomiMiMo / uni-agent 固定版本",
+      "https://github.com/XiaomiMiMo/uni-agent/tree/c63e0b01c375ebede95e01fe92bc367df24e5bf3"
+    ],
+    "verl": [
+      "XiaomiMiMo / verl",
+      "https://github.com/XiaomiMiMo/verl"
+    ],
+    "mimoagent": [
+      "XiaomiMiMo / mimoagent",
+      "https://github.com/XiaomiMiMo/mimoagent"
+    ],
+    "logo": [
+      "Xiaomi 官方品牌图形",
+      "https://www.mi.com/global/about/"
+    ]
+  }
+}
