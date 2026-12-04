@@ -1,0 +1,419 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="MiniMax-M4 中文技术解读。MSA2、MFlashKV、Muon、Forge 与多教师强化学习。"><title>MiniMax-M4｜架构、系统与 RL 技术解读</title><style>:root{--accent:#c9105e;--orange:#ff5737;--rose:#a50d46;--ink:#271b22;--muted:#705c66;--rule:#ead9df;--pale:#fff4f7;--paper:#fff;--sans:Inter,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--mono:"SFMono-Regular",Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;background:#fff8f9;color:var(--ink);font:16px/1.85 var(--sans)}
+a{color:var(--rose);text-underline-offset:.19em}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr)}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:white;border-right:1px solid var(--rule);padding:31px 24px}
+aside .brand{display:block;width:150px;height:auto;margin:0 0 24px}
+aside small{font:11px/1.6 var(--mono);color:var(--muted)}
+nav{display:grid;gap:3px;margin-top:21px}
+nav a{font-size:13px;text-decoration:none;border-left:2px solid transparent;padding:7px 8px;color:var(--muted)}
+nav a:hover,nav a.active{border-color:var(--accent);background:var(--pale);color:var(--rose)}
+main{width:100%;max-width:1140px;margin:auto;padding:36px 44px 70px;min-width:0}
+.cover{position:relative;overflow:hidden;isolation:isolate;border-radius:24px;padding:46px 45px 54px;color:white;background:linear-gradient(132deg,#741034 0%,#ab124a 44%,#d6274a 78%,#f34a32 100%)}
+.cover:after{content:"";position:absolute;right:-7%;bottom:-55%;width:49%;aspect-ratio:1;border:1px solid #ffffff4d;border-radius:47%;transform:rotate(-28deg);box-shadow:0 0 0 27px #ffffff14,0 0 0 57px #ffffff10,0 0 0 90px #ffffff0b;z-index:-1}
+.cover .brand{width:176px;padding:6px 10px;background:#fff;border-radius:9px;display:block;margin-bottom:35px}
+.cover h1{font-size:clamp(36px,5.3vw,67px);line-height:1.06;letter-spacing:-.045em;margin:16px 0 22px}
+.cover h1 span{display:block;font-size:clamp(21px,2.8vw,32px);letter-spacing:0;line-height:1.38;margin-top:16px}
+.cover .lead{max-width:610px;font-size:17px;color:#fff8f9}
+.cover .meta{font:12px/1.65 var(--mono);margin-top:29px;color:#fff}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.actions a{background:white;border:1px solid var(--rule);padding:7px 13px;border-radius:8px;text-decoration:none;font-size:14px}
+.mobile-nav{display:none}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:13px;overflow:hidden}
+.metrics div{padding:17px 14px;background:white}
+.metrics b{display:block;font-size:27px;line-height:1.2;color:var(--rose);font-variant-numeric:tabular-nums}
+.metrics span{display:block;font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}
+.folio{background:white;border:1px solid var(--rule);border-radius:16px;padding:31px 37px;margin:24px 0;overflow-wrap:anywhere}
+.folio h2{font-size:27px;line-height:1.42;letter-spacing:-.025em;color:#6d1036;margin:0 0 20px}
+.folio h3{font-size:18px;color:#6d1036}
+.folio p{margin:12px 0 16px}
+.chapter{font:700 11px/1.4 var(--mono);letter-spacing:.09em;color:var(--rose);margin-bottom:10px}
+strong{color:#77153d}
+.table-wrap{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.63}
+thead{background:#fce7ed;color:#72133c}
+th,td{border-bottom:1px solid var(--rule);padding:10px 12px;text-align:left;vertical-align:top}
+tbody tr:nth-child(even){background:#fffbfc}
+.formula{font:18px/1.8 Georgia,"Songti SC",serif;background:#fff3f5;border:1px solid #f0d6e0;border-radius:8px;padding:13px 17px;margin:15px 0;color:#75143c}
+code{font-family:var(--mono);font-size:.86em;background:#fcedf1;padding:.1em .25em;border-radius:4px}
+pre{background:#2f1c28;border-radius:10px;padding:15px 20px;color:#fff3f8;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 var(--mono)}
+pre code{font-size:inherit;background:none;padding:0;color:inherit}
+.small,.source,figcaption{font-size:12px;color:var(--muted);line-height:1.7}
+figure{padding:12px;margin:19px 0 15px;border:1px solid var(--rule);border-radius:9px}
+figure img{display:block;max-width:100%;width:100%;height:auto;object-fit:contain;margin:0 auto}
+figcaption{margin-top:9px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:17px 0}
+.flow div{background:var(--pale);border:1px solid var(--rule);border-radius:8px;padding:10px;font-size:13px}
+.flow b{display:block;color:var(--rose)}
+.paths{display:grid;gap:7px;margin:20px 0}
+.paths div{display:grid;grid-template-columns:1fr 42px 1.4fr;align-items:center;gap:9px;font-size:13px;line-height:1.5}
+.paths span,.paths strong{background:var(--pale);border:1px solid var(--rule);border-radius:7px;padding:9px}
+.paths i,.legend i{border-top:2px solid var(--accent)}
+.paths i.dash,.legend i.dash{border-top-style:dashed}
+.paths i.dot,.legend i.dot{border-top-style:dotted}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:26px;margin-right:5px;vertical-align:middle}
+.refgrid{columns:2;column-gap:26px;padding-left:24px;font-size:13px;line-height:1.6}
+.refgrid li{break-inside:avoid;margin:0 0 8px}
+footer{font-size:12px;color:var(--muted);margin:22px auto;text-align:center}
+@media(max-width:960px){
+.layout{grid-template-columns:195px minmax(0,1fr)}aside{padding:24px 15px}
+main{padding:23px}.folio{padding:25px}
+}
+@media(max-width:740px){
+.layout{display:block}aside{display:none}main{padding:13px 12px 34px}
+.cover{border-radius:16px;padding:27px 22px 31px}.cover .brand{width:142px;margin-bottom:24px}
+.mobile-nav{display:block;background:white;padding:10px 13px;margin:14px 0;border:1px solid var(--rule);border-radius:8px}.mobile-nav nav{margin-top:6px}
+.metrics{grid-template-columns:repeat(2,1fr)}.folio{padding:20px 16px;border-radius:11px}.folio h2{font-size:23px}
+.flow{grid-template-columns:repeat(2,1fr)}.table-wrap table{min-width:430px}
+.paths div{grid-template-columns:1fr 22px 1.32fr;gap:5px;font-size:12px}.refgrid{columns:1}
+}
+@page{size:A4;margin:16mm 17mm 17mm}
+@media print{
+html{scroll-behavior:auto}
+body{background:white;color:#272126;font-size:10.7pt;line-height:1.7;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.layout{display:block}main{max-width:none;margin:0;padding:0}aside,.actions,.mobile-nav,footer{display:none!important}
+.cover{break-after:page;min-height:211mm;border-radius:0;padding:18mm 14mm}.cover .brand{width:50mm;margin-bottom:27mm}
+.cover h1{font-size:43pt}.cover h1 span{font-size:24pt;margin-top:8mm}.cover .lead{font-size:14pt;margin-top:14mm}
+.metrics{grid-template-columns:repeat(4,1fr);margin-bottom:7mm}.metrics div{padding:3mm}.metrics b{font-size:17pt}.metrics span{font-size:8pt}
+.folio{border:none;border-radius:0;margin:0;padding:0;break-before:page}.folio.first{break-before:auto}
+.chapter{font-size:8pt;margin-bottom:3mm}
+.folio h2{font-size:21pt;margin-bottom:5mm}.folio h2,.folio h3{break-after:avoid}
+.folio p{margin:3mm 0 3.2mm;widows:3;orphans:3}
+.source,.small,figcaption{font-size:8.1pt}
+.table-wrap{overflow:visible;margin:4mm 0}.table-wrap table{min-width:0;font-size:9.1pt}th,td{padding:2mm 2.3mm}tr{break-inside:avoid}
+pre{font-size:8.5pt;padding:3mm 4mm;break-inside:avoid}.formula{font-size:12.1pt;padding:3mm 4mm;break-inside:avoid}
+figure{padding:2.5mm;margin:4mm 0;break-inside:avoid}figure img{max-height:104mm}
+.flow{grid-template-columns:repeat(4,1fr);gap:2mm}.flow div{font-size:9pt;padding:2.8mm}
+.paths div{font-size:9pt;break-inside:avoid}.legend{font-size:8.3pt}.refgrid{columns:2;font-size:9pt}
+a{text-decoration:none}
+}
+</style></head><body>
+<div class="layout"><aside><img class="brand" src="../../../assets/minimax-m4/minimax-logo.png" alt="MiniMax"><small>TECHNICAL REPORT NOTES<br>MINIMAX M4 · 2026.12</small><nav aria-label="章节"><a href="#reading">导读</a><a href="#architecture">架构与前向</a><a href="#systems">训练与推理系统</a><a href="#curriculum">预训练与中期训练</a><a href="#rl">后训练算法</a><a href="#forge">Forge 与 AFlow</a><a href="#evaluation">评测与案例</a><a href="#provenance">技术溯源</a><a href="#references">参考资料</a></nav></aside><main>
+<header class="cover"><img class="brand" src="../../../assets/minimax-m4/minimax-logo.png" alt="MiniMax"><h1>MiniMax-M4<span>算力约束下的模型与系统协同</span></h1><p class="lead">从 MSA2 选块与 SSD 读页，到 28 条领域 RL 轨道、MOPD 与 Forge。沿技术报告拆解架构、训练和推理的关键路径。</p><p class="meta">独立中文技术解读　·　2026-12-04</p></header>
+<div class="actions"><a href="minimax-m4-analysis.pdf">下载解读 PDF</a><a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf">阅读官方原报告</a><a href="https://github.com/MiniMax-AI/MiniMax-M4/tree/8ec83a291b93a335f62850d78fb46895af75c4b7">M4 官方仓库 · 固定版本</a></div><details class="mobile-nav"><summary>章节目录</summary><nav aria-label="移动端章节"><a href="#reading">导读</a><a href="#architecture">架构与前向</a><a href="#systems">训练与推理系统</a><a href="#curriculum">预训练与中期训练</a><a href="#rl">后训练算法</a><a href="#forge">Forge 与 AFlow</a><a href="#evaluation">评测与案例</a><a href="#provenance">技术溯源</a><a href="#references">参考资料</a></nav></details>
+<div class="metrics"><div><b>2.74T / 66B</b><span>总参数 / 单 token 激活参数</span></div><div><b>68 层</b><span>全部采用 MSA2</span></div><div><b>1M</b><span>最大上下文</span></div><div><b>28</b><span>领域 RL 训练轨道</span></div></div><section id="reading" class="folio first"><div class="chapter">导读</div><h2>从算力约束读懂 M4</h2>
+<p>2.74T 参数的模型，即使每个 token 只激活约 66B 参数，也要为专家权重和活跃会话的历史 KV 划分显存。M4 的设计从这个矛盾出发。68 层统一使用 MSA2，先压缩每个历史位置的存储，再让每一层只读取所需的小部分历史。MFlashKV 把稀疏读取进一步变成可以提前安排的 SSD I/O。</p>
+<p>相同的推理效率会回馈训练。长轨迹生成、工具等待、教师评分和参数更新共同决定 RL 的推进速度。MiniMax 先让 28 条专家训练轨道并行探索，再用多教师在策略蒸馏汇入统一模型。Forge 与 AFlow 调度整条链路，复用轨迹、路由记录和视觉特征。</p>
+<div class="flow"><div><b>MSA2</b>每层先找出 128 个块</div><div><b>MFlashKV</b>提前读回缺失 KV 页</div><div><b>Scale-out</b>多个领域并行训练策略</div><div><b>Scale-in</b>专家给学生采样 token 打分</div></div>
+<p>阅读时可以沿着三个问题走。第一，1M 历史里如何找到该读的 2,048 个位置？第二，谁生成轨迹、谁评分、谁接收梯度？第三，一个局部优化究竟减少了算子耗时、每卡显存，还是整个服务的等待？</p>
+<figure><img src="../../../assets/minimax-m4/figure-2.png" alt="原报告 Figure 2" loading="eager"><figcaption>从模型、系统和硬件协同设计到多专家后训练。曲线右端的虚线与阴影表示报告的扩展方向。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=4">原报告 Figure 2 · p.4</a></figcaption></figure>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=3">原报告 p.3</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=4">原报告 p.4</a>　·　<a href="https://www.minimax.io/blog/m4">MiniMax 官方发布</a></p>
+</section>
+<section id="architecture" class="folio "><div class="chapter">架构</div><h2>68 层的骨干与两条注意力分支</h2>
+<figure><img src="../../../assets/minimax-m4/figure-3.png" alt="原报告 Figure 3" loading="eager"><figcaption>总览中的索引分支决定块集合，主分支执行精确稀疏注意力，视觉和文本共享语言骨干。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5">原报告 Figure 3 · p.5</a></figcaption></figure>
+<table><thead><tr><th>配置</th><th>披露值</th></tr></thead><tbody>
+<tr><td>规模与深度</td><td>2.74T 总参数，约 66B 激活参数。Hidden size 7,168，68 层，前 4 层 dense，后 64 层 MoE。</td></tr>
+<tr><td>每层注意力</td><td>主分支 128 个 Q heads，共享 1 个 256 维 KV head。索引分支 16 个 Q heads，共享 1 个 128 维索引 key head。</td></tr>
+<tr><td>每层 MoE</td><td>384 个路由专家中选 4 个，另有 1 个共享专家。专家 FFN 中间宽度 5,120。</td></tr>
+<tr><td>可见历史</td><td>每个 query 选 128 个 16-token 块，首块与局部块固定纳入。所有层采用 MSA2，前两层就地选块。</td></tr>
+</tbody></table>
+<p>按 SwiGLU 的 gate、up、down 三个矩阵估算，单个专家约有 3 × 7,168 × 5,120 ≈ 1.10 亿权重。64 层 × 385 个专家约有 2.71T 个 FFN 矩阵权重。每个常规文本 token 只走 4 个路由专家加共享专家，该部分约 35.23B 权重。注意力、dense 层及其他组件还要单独计入。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5">原报告 p.5</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=10">原报告 p.10</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=27">原报告 p.27</a>　·　<a href="https://arxiv.org/abs/2606.13392">MiniMax Sparse Attention</a>　·　<a href="https://arxiv.org/abs/1911.02150">MQA</a></p>
+</section>
+<section id="shared-kv" class="folio "><div class="chapter">架构</div><h2>共享 KV 同时改变缓存宽度与反向传播</h2>
+<p>设单个位置的主分支投影为 <code>c = [c_R, c_N]</code>。前 64 维给相对位置匹配，后 192 维给内容。K 使用完整 256 维，其中前 64 维按当前位置旋转。V 直接用 <code>c_N</code>。128 个 Q head 各有 256 维，每个 head 的注意力结果是 192 维，拼接成 24,576 维，再投影回 7,168。</p>
+<pre><code>q = Q_norm(q_proj(x).reshape(T, 128, 256))
+c = K_norm(kv_proj(x)).reshape(T, 256)
+k = concat(rope(c[:, :64], pos), c[:, 64:])
+q = concat(rope(q[..., :64], pos), q[..., 64:])
+v = k[:, 64:]                           # 与 K 共享内容切片
+for i in range(T):
+    j = causal_tokens(selected_blocks[i], i)
+    a = softmax(q[i] @ k[j].T / sqrt(256), axis=-1)
+    out[i] = a @ v[j]                    # [128, 192]
+return out_proj(out.reshape(T, 128 * 192))</code></pre>
+<p class="small">根据报告 Eq. 1–2 编写的教学伪代码。省略分批、精度、融合与归一化函数内部实现。</p>
+<p>这 192 维同时从 key 路径与 value 路径收到梯度。稀疏注意力反向可先在片上累加两条路径，再向同一 <code>dKV</code> 缓冲执行原子加。按报告流量模型，KV 梯度原子写回流量变为分开存储时的 256/(256+192) ≈ 57.1%。</p>
+<p>报告用 DeepSeek-V4 的 VO-RoPE 解释设计取舍。VO-RoPE 对输出旋转子空间做逆旋转，若两个旋转之间经历 BF16 或 FP8 舍入，成对通道的离群值会产生不可逆舍入误差。M4 从一开始仅把未旋转子空间送入 V，保留 K 的完整匹配维度。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5">原报告 p.5</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=6">原报告 p.6</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14">原报告 p.14</a>　·　<a href="https://arxiv.org/abs/1911.02150">MQA</a>　·　<a href="https://arxiv.org/abs/2104.09864">RoFormer / RoPE</a>　·　<a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4</a></p>
+</section>
+<section id="indexer" class="folio "><div class="chapter">架构</div><h2>16 个索引 head 如何共同挑出 128 块</h2>
+<p>索引器自己投影 Q 和 K，形状分别为 <code>[T,16,128]</code> 与 <code>[T,128]</code>，半个 head 做 RoPE。每层还有一个可学习的 128 维压缩 query。它为每个四 token 窗口产生一组 softmax 权重，再把窗口内四个索引 key 压成一个向量。窗口按文档边界构造。</p>
+<div class="formula">wⱼ = softmax<sub>j∈W</sub>(q̂ᵀkⱼᴵ / √128)<br>k̄<sub>W</sub> = Σⱼ wⱼ kⱼᴵ<br>score(i,b) = max<sub>head, W⊆b</sub>(qᵀ<sub>head,i</sub> k̄<sub>W</sub> / √128)</div>
+<p>一个 16-token 块保留 4 个压缩索引 key，因此有 16 × 4 个“head × 窗口”分数，最高的分数用来参与块级 TopK。若块 A 的最高分 0.72，块 B 的最高分 0.83，B 排在 A 前面。所有 128 个主分支 Q heads 随后共享同一个块集合，在保留位置上用自己的真实 QK 分数计算 softmax。</p>
+<p><strong>一处容易读错的 softmax。</strong> 压缩窗口时需要 softmax 权重，候选块排名使用点积和 max，主分支选完块之后再对真实 token 做 softmax。压缩 key 只服务寻址。Index Branch 与 backbone 梯度隔离，由 KL 损失让每个索引 head 对齐其对应 8 个主分支 Q heads 在选中位置上的平均注意力分布。报告 §2.1 给出监督关系，KL 方向和融合细节需结合实现。</p>
+<p>在 1,048,576 个位置上，压缩后约有 262,144 个索引 key，但 TopK 仍面向 65,536 个原始块。完整历史的索引扫描仍随上下文增长，压缩主要降低扫描常数与缓存。报告描述的快速 TopK 把 FP16 分数的保序编码和 16-bit block ID 合成一个 32-bit 比较键。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=6">原报告 p.6</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=7">原报告 p.7</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14">原报告 p.14</a>　·　<a href="https://arxiv.org/abs/2606.13392">MiniMax Sparse Attention</a>　·　<a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4</a>　·　<a href="https://arxiv.org/abs/2608.30320">Qwen3.8-Next</a></p>
+</section>
+<section id="lookahead" class="folio "><div class="chapter">架构</div><h2>Lookahead 把真实块选择提前两层算完</h2>
+<p>用 0-based 编号，层 10 的主分支读取层 10 的输入 <em>x</em><sub>10</sub>，它的索引分支读取<strong>第 8 层注意力后的残差</strong> <em>x′</em><sub>8</sub>。索引器仍使用第 10 层自己的投影、压缩 query 和 RMSNorm。层 0、1 缺少对应早期状态，直接用本层输入。训练与推理都遵循这条依赖。</p>
+<div class="flow"><div><b>层 8 · attention 后</b>产生 x′₈，发起层 10 选块</div><div><b>层 8 · MoE</b>主干继续，索引器扫描历史</div><div><b>层 9 · attention + MoE</b>得到真实块 ID 并发起缺页读取</div><div><b>层 10 · attention</b>等块就绪后进行精确计算</div></div>
+<p>从依赖图数，提前量覆盖两个 MoE block 与一个 attention block。因为索引分支的输入已写进模型结构，系统拿到的就是层 10 实际将使用的块 ID。由此可以在目标 attention 前查 HBM 缓存并提交 SSD 请求。若读操作晚于可重叠窗口，目标层等待具体块就绪，选择与计算口径保持一致。</p>
+<table><thead><tr><th>比较</th><th>索引条件与选择</th><th>保留 token</th></tr></thead><tbody><tr><td>原 MSA</td><td>每 GQA group 选 16 个 128-token 块，配 KV-outer 路径。</td><td>上限 2,048 / group</td></tr><tr><td>M4 的 MSA2</td><td>MQA 共用 Top-128 个 16-token 块，支持两层 lookahead。</td><td>上限 2,048 / query</td></tr></tbody></table>
+<p>相同预算下，16-token 块更容易把零散证据分散取回。代价是候选块、TopK 个数及读请求可能增加，压缩索引与 4 KiB 对页布局正对应这些成本。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=6">原报告 p.6</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=7">原报告 p.7</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14">原报告 p.14</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=21">原报告 p.21</a>　·　<a href="https://arxiv.org/abs/2606.13392">MiniMax Sparse Attention</a>　·　<a href="https://github.com/MiniMax-AI/MSA/blob/80434d7f67877c6570ca19cac444b84bc9855dac/README.md#L91-L124">MSA README · L91–124</a></p>
+</section>
+<section id="vision" class="folio "><div class="chapter">架构</div><h2>视觉前端在时间上合帧，在空间上合并 patch</h2>
+<figure><img src="../../../assets/minimax-m4/figure-4.png" alt="原报告 Figure 4" loading="eager"><figcaption>图像和视频共用视觉前端，3D RoPE 编码分段内的时间与空间坐标。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=7">原报告 Figure 4 · p.7</a></figcaption></figure>
+<p>图像和帧先缩放到 28 的倍数。每对 RGB 帧的同一区域按 <code>2×14×14×3</code> 展平，投影为一个 ViT patch。静态图复制自身，奇数帧末尾复制最后一帧。ViT-H 风格编码器约 631M、32 层，每段至多 4 个压缩帧。段内双向跨帧 attention，段间靠进入 LLM 后的序列顺序交流。</p>
+<p>每个 80 维头沿时间、高、宽各分配 26 维旋转，另 2 维保持原坐标。输出先逐 patch 投至语言模型宽度 7,168，再把同一个 2×2 窗口的四个向量拼接进入第二个 GELU MLP。融合向量按位置替换视觉占位，语言骨干统一使用 1D RoPE。</p>
+<p><strong>算例。</strong> 预处理后 448 × 448 的图像产生 32 × 32 = 1,024 个 ViT patch，合并后为 256 个语言侧视觉 token。8 帧同样尺寸的视频得到 4 个压缩帧，共 1,024 个语言侧视觉 token。相对于逐原帧逐 patch 输入，成对视频帧压缩 8 倍。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=7">原报告 p.7</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=8">原报告 p.8</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=9">原报告 p.9</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=27">原报告 p.27</a>　·　<a href="https://arxiv.org/abs/2010.11929">Vision Transformer</a>　·　<a href="https://arxiv.org/abs/2205.01917">CoCa</a></p>
+</section>
+<section id="moe" class="folio "><div class="chapter">架构</div><h2>给文本和视觉不同的专家容量约束</h2>
+<p><strong>文本选择专家。</strong> Router 先得到 sigmoid affinity <code>s[i,e]</code>，再按 <code>s[i,e]+bias[e]</code> 选 Top-4。输出权重使用入选专家的原始 affinity 重新归一化再乘路由尺度 γ。负载持续偏向一侧时，带符号的有界计数器逐步放大 bias 的修正步幅，方向反转时纠正并重置。</p>
+<p><strong>视觉由专家选择 token。</strong> 一段连续视觉 token 构成一个 routing block。每个专家分别挑其中得分最高的 <code>ceil(4×块长/384)</code> 个 token，容量以块长为上限。每个 token 再在实际选到它的专家之间归一化，单 token 被选次数可变。</p>
+<div class="formula">block = 256 tokens → 每专家 c = ceil(4×256/384) = 3<br>全块最多 384×3 = 1,152 个路由事件 → 平均 4.5 个/视觉 token</div>
+<p>向上取整解释了示例中平均值为何大于 4。约束落在每个专家可接多少视觉 token 上，因此可压制一批相似视觉 token 同时涌入同一专家的热点。只用文本 token 更新路由 bias 的统计与负载均衡损失。视觉块边界同时限制了跨文本轮次的路由依赖。</p>
+<p>训练和 serving 还有物理层负载均衡。逻辑路由决定需要哪个专家，UltraEP 与 EPLB 决定把这个专家的哪份副本放在哪台设备上。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=9">原报告 p.9</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=10">原报告 p.10</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=15">原报告 p.15</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=51">原报告 p.51</a>　·　<a href="https://arxiv.org/abs/2408.15664">Auxiliary-Loss-Free Load Balancing</a>　·　<a href="https://arxiv.org/abs/2202.09368">Expert Choice Routing</a></p>
+</section>
+<section id="muon" class="folio "><div class="chapter">架构</div><h2>Muon 的三处实现选择</h2>
+<p>Muon 把经过动量处理的二维梯度近似正交化。直观地说，它让矩阵更新的活跃奇异值向 1 靠拢，再按矩阵形状缩放。Embedding、LM heads、ViT 和非矩阵参数使用 AdamW。Vision encoder 来自 AdamW 训练的视觉模型，报告观察到切换该模块的优化器会损害下游表现。</p>
+<table><thead><tr><th>选择</th><th>实现与理由</th></tr></thead><tbody>
+<tr><td>更新 RMS 与 QK-Norm</td><td>用 0.2√max(m,n) 缩放近似正交化后的更新，使其元素 RMS 接近 0.2，与 AdamW 参数组的尺度口径接近。Q/K 另做 per-head norm。</td></tr>
+<tr><td>先分语义块，再正交化</td><td>拆 Q/K/V 与索引 Q heads、MLP gate/up、MTP embedding/hidden fusion。每块独立按自己的形状计算，再拼回原权重。</td></tr>
+<tr><td>新的 10 步 Newton–Schulz</td><td>用附录 C 的逐步三系数提高极小奇异值的放大效果。报告显示在 TF32 下，约 10⁻⁵ 的归一化奇异值可被推近 1，1 附近精度与对照接近。</td></tr>
+</tbody></table>
+<pre><code># 对 X 的奇异值逐步应用 a_k*s + b_k*s^3 + c_k*s^5
+for a, b, c in schedule:
+    A = X @ X.T
+    X = a * X + (b * A + c * (A @ A)) @ X</code></pre>
+<p class="small">教学形式，忽略归一化、转置选择和内核融合。第 1 步 a≈4.733，最后一步系数为 (2, −1.5, 0.5)。</p>
+<p>较小的奇异值影响部分首尾层更新 RMS。报告用标量映射曲线和观测更新 RMS 论证该修改，后文 MOPD 对动量系数另做实验。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=9">原报告 p.9</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=10">原报告 p.10</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=77">原报告 p.77</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=78">原报告 p.78</a>　·　<a href="https://kellerjordan.github.io/posts/muon/">Muon</a>　·　<a href="https://arxiv.org/abs/2502.16982">Muon is Scalable</a>　·　<a href="https://arxiv.org/abs/2505.16932">Polar Express</a></p>
+</section>
+<section id="precision" class="folio "><div class="chapter">架构</div><h2>混合精度、MTP 与 DSpark 的阶段切换</h2>
+<table><thead><tr><th>组件</th><th>报告披露的精度与计算路径</th></tr></thead><tbody>
+<tr><td>路由专家线性层</td><td>1D block-scaled FP4。融合 per-token 缩放与打包，反向用量化后反量化的操作数做 BF16 GEMM。</td></tr>
+<tr><td>支持的非路由线性层</td><td>注意力投影、共享专家等进入 FP8 范围。</td></tr>
+<tr><td>稀疏注意力与索引</td><td>主 QKV 用 FP8 E4M3，无 block scaling。Index Q/K 做 block-scaled FP4 后反量化，用 BF16 算分数，训练时也看到排序量化误差。</td></tr>
+<tr><td>注意力反向</td><td>根据重算分数、log-sum-exp 和保存的缩放统计重建 P，复现前向尺度和 FP8 舍入。</td></tr>
+</tbody></table>
+<p>QAT 从 1M 中期训练开始，延续到 SFT 与 RL。更小的 FP32 master weight 更新可能在 FP4 rounding 时被吞掉。报告在部分领域启用高精度 SFT master 初始化或随机舍入，改善低精度权重对小更新的响应。</p>
+<p>预训练使用单个联合训练的 MTP 模块帮助主模型收敛。1M 阶段换成五层 dense DSpark，使用 backbone 特征生成候选，由主模型验证。DSpark 的 loss 梯度停在辅助分支，主策略用自身目标更新。后训练通过 RAR 把真实投机起点带回草稿训练。</p>
+<p>长度扩展使用 YaRN 重标定频率，主分支与索引分支共用频率。M4 固定稀疏读取预算，报告据此省去 YaRN 的 attention 温度缩放。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=10">原报告 p.10</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=11">原报告 p.11</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=28">原报告 p.28</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=36">原报告 p.36</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=52">原报告 p.52</a>　·　<a href="https://arxiv.org/abs/2605.26494">MiniMax-M2 Series</a>　·　<a href="https://arxiv.org/abs/2607.05147">DSpark</a>　·　<a href="https://arxiv.org/abs/2609.19969">DeepSeek-V4.1-Flash</a>　·　<a href="https://arxiv.org/abs/2309.00071">YaRN</a></p>
+</section>
+
+<section id="systems" class="folio "><div class="chapter">训练与推理系统</div><h2>从稀疏块到矩阵 tile，收益由数据复用兑现</h2>
+<figure><img src="../../../assets/minimax-m4/figure-6.png" alt="原报告 Figure 6" loading="eager"><figcaption>四项速度是内核有效 TFLOP/s 相对上代 MSA 的倍数。比较沿用各自原生 head 配置。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=12">原报告 Figure 6 · p.12</a></figcaption></figure>
+<p>设 G = Q heads / KV heads。在选中 KV 读取占主导时，算术强度约为 <code>2G(d_k+d_v)/s_KV</code>。对于 G=128、d<sub>k</sub>=256、d<sub>v</sub>=192、每维 1 字节且共享一条 256 字节向量，理想比值为 448 FLOPs/byte。这个界限跳过了读 Q、写输出、调度与 softmax 的开销。</p>
+<p>128 个 Q head 能沿矩阵的行维复用同一批 KV。主分支可把多个 16-token 逻辑块 gather 进一个更大的计算 tile。报告用 Q-outer/KV-inner 反向顺序，让 dQ 在片内积累，再借助共享 KV 降低全局原子写回。以 256/192 维计算，每次 logit softmax 指数运算对应约 896 矩阵 FLOPs，展示了为什么 head 维度还影响 SFU 占比。</p>
+<p>BF16 forward/backward 分别为 3.98× / 1.54×，FP8 prefill/decode 为 4.48× / 8.00×。计时覆盖注意力内核，索引打分、TopK、I/O 和 serving 调度需在各自实验里衡量。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=11">原报告 p.11</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=12">原报告 p.12</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=13">原报告 p.13</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14">原报告 p.14</a>　·　<a href="https://arxiv.org/abs/2606.13392">MiniMax Sparse Attention</a></p>
+</section>
+<section id="mflashkv" class="folio "><div class="chapter">训练与推理系统</div><h2>MFlashKV 把一次稀疏读取对齐为一个 SSD 页</h2>
+<figure><img src="../../../assets/minimax-m4/figure-11.png" alt="原报告 Figure 11" loading="eager"><figcaption>提交与完成检查之间留出计算窗口。目标 Attention 等全部实际选中页就绪才开始。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=21">原报告 Figure 11 · p.21</a></figcaption></figure>
+<p>16 token × 256 维 × 1 字节 = 4 KiB。SSD 保留可供未来回查的主分支历史，HBM 保留索引、固定首/局部块与近期命中的历史页。每请求每层合并重复选块，检查缓存命中，给缺页提前分配 HBM slot，prefill 的访问结果还用于热启动 decode 缓存。</p>
+<pre><code>ids = indexer_n(residual_after_attention_n_minus_2)
+hits, misses = resolve(unique(ids), hbm_cache)
+slots = reserve(misses)
+submit_gpu_io(ssd_pages(misses), slots)
+run_intervening_layers()
+complete_io_and_publish(slots)
+run_sparse_attention(ids)
+release_reservations_after_last_use()</code></pre>
+<p>提交 kernel 发起异步批读后返回，完成 kernel 在使用之前确认数据可见。两端无需为每个 I/O 单独走 CPU，飞行期间也无需一直驻留 GPU polling kernel。实际隐藏多少延迟取决于 I/O 尾延迟、缓存命中和前置计算的长短。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14">原报告 p.14</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=21">原报告 p.21</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=22">原报告 p.22</a>　·　<a href="https://www.minimax.io/blog/m4">MiniMax 官方发布</a></p>
+</section>
+<section id="cache-budget" class="folio "><div class="chapter">训练与推理系统</div><h2>把 1M 请求的存储量和工作集分开算</h2>
+<table><thead><tr><th>教学估算</th><th>主分支 FP8 计算</th><th>范围</th></tr></thead><tbody>
+<tr><td>保留 1,048,576 个位置</td><td>68×1,048,576×256 bytes = 17 GiB</td><td>单请求、全层、未分片，完整历史</td></tr>
+<tr><td>一层一次满额召回</td><td>128×4 KiB = 512 KiB</td><td>满预算、每块读取一次</td></tr>
+<tr><td>68 层全 miss 示例</td><td>68×512 KiB = 34 MiB / token</td><td>全层合计，忽略跨 query 去重、命中及固定页常驻</td></tr>
+</tbody></table>
+<p>这些是由尺寸推得的字节数，未计索引缓存、元数据、量化附加开销、并行复制和运行时缓冲。若机械地把 34 MiB 乘 100 token/s，会得到约 3.32 GiB/s 的全 miss 读流量示例。实际请求按每层不同块集合读，跨请求和跨 decode 步可复用热点。</p>
+<p>这个账本也解释了容量与带宽是两个问题。SSD 承担完整历史的容量，选择器约束每 token 的访问集合，缓存减少物理读，lookahead 缩短暴露在主路径上的等待。四者配合后，长会话更不容易因为历史常驻 HBM 而挤掉并发。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5">原报告 p.5</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=6">原报告 p.6</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14">原报告 p.14</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=21">原报告 p.21</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=22">原报告 p.22</a>　·　<a href="https://www.minimax.io/blog/m4">MiniMax 官方发布</a></p>
+</section>
+<section id="parallel" class="folio "><div class="chapter">训练与推理系统</div><h2>训练调度在 ViT、MoE 和长上下文上分别消化长尾</h2>
+<figure><img src="../../../assets/minimax-m4/figure-7.png" alt="原报告 Figure 7" loading="eager"><figcaption>示例拓扑 PP=4、VPP=2、8 个 micro-batch。下半图展开一对交错的前后向。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=15">原报告 Figure 7 · p.15</a></figcaption></figure>
+<p>ViT 在各 rank 复制，先单独编码全局 batch 的视觉输入，LLM 前反向完成后重算 ViT 激活再反传。视觉工作尽量与 LLM 参数 all-gather 和梯度归约重叠。负载按三个粒度修正：读取数据前分配整条样本，按 patch 成本做图像级 LPT 调度，仅对剩余极端长尾启动 ViT context parallel。</p>
+<p>骨干用交错 combined-1F1B、EP 和 CP。UltraEP 根据每层每 micro-batch 的后路由负载复制热专家。M4 将副本权重同步移到 attention forward，dispatch 可以先行，直到 expert GEMM 才等待副本就绪。梯度规约结合 DMA copy engine 与本地归约，和 attention backward 共行。</p>
+<p>激活策略使用选择性重算与 last-use 后释放。CPU offload 会与 EP 的 RDMA dispatch/combine 争用链路，这是报告选择重算的重要背景。图示是调度示例，整次训练的卡数与拓扑未公布。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14">原报告 p.14</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=15">原报告 p.15</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=16">原报告 p.16</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=17">原报告 p.17</a>　·　<a href="https://arxiv.org/abs/2606.04101">UltraEP</a>　·　<a href="https://github.com/deepseek-ai/DeepEP">DeepEP</a></p>
+</section>
+<section id="magisparse" class="folio "><div class="chapter">训练与推理系统</div><h2>MagiSparse 利用索引与主分支错开通信</h2>
+<figure><img src="../../../assets/minimax-m4/figure-9.png" alt="原报告 Figure 9" loading="eager"><figcaption>索引 key 交换藏在主分支投影后面，主分支历史 KV 交换则与索引评分并行。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=17">原报告 Figure 9 · p.17</a></figcaption></figure>
+<p>Context parallelism 沿序列切分，一张卡只拥有局部 Q 和 KV。完整历史评分与稀疏 attention 都可能要远端历史。Forward 先做索引投影并发起 Index K 交换，主 QKV 投影可同时执行。主 KV 交换随后与 index scoring/TopK 并行。两边都就绪后进行稀疏 attention。</p>
+<p>Index Branch detach 产生另一条调度机会。KL backward 所需的是前向张量和保存统计，因此可以在下游 MoE 的梯度到达前运行。启用核心注意力重算时，提前执行交换与 KL 计算，等主 attention gradient 到达后复用重算结果。训练可少暴露一段 CP 与 EP 的互等。</p>
+<p>故障分析由硬件、通信中间件与应用事件组成。MGraph 把实际耗时映射到逐 rank 依赖图，再将可疑节点操作替换为健康基线做 what-if，估计关键路径可恢复多少。异步 checkpoint 把落盘放到后台，前台仍需完成快照写入 pinned 共享内存。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=17">原报告 p.17</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=18">原报告 p.18</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=19">原报告 p.19</a>　·　<a href="https://github.com/SandAI-org/MagiAttention">MagiAttention</a></p>
+</section>
+<section id="serving" class="folio "><div class="chapter">训练与推理系统</div><h2>从融合算子到多设备推理的三个层级</h2>
+<table><thead><tr><th>场景</th><th>做法</th><th>报告中的收益</th></tr></thead><tbody>
+<tr><td>有序稀疏块</td><td>按索引分数高到低遍历。复用首块的 softmax 参考最大值，遇到需要更新时回退标准 online softmax。</td><td>约 +10% MSA2 kernel 速度。</td></tr>
+<tr><td>国内超节点</td><td>Index Branch 放到独立设备组，跨设备并行算实际召回集合。</td><td>端到端延迟约降 10%，吞吐下降小于 2%。</td></tr>
+<tr><td>小批量 TP</td><td>QK GEMM 融合 RMSNorm、RoPE、FP8 与 KV 写入。输出 GEMM 融合 reduce-scatter。</td><td>端到端延迟约降 8%。</td></tr>
+<tr><td>持续 prefill 受功耗限制</td><td>减少输出投影的非片上访问与能耗，让后续 MSA2 和 MoE 获得更高工作频率。</td><td>多层 prefill 约快 6%，过半收益来自下游算子。</td></tr>
+</tbody></table>
+<p>固定任意公共参考值 m 时，softmax 的分子分母都乘 <code>exp(−m)</code>，理想数学结果相同。实际浮点计算仍要避免溢出，遇到后续块需要更新参考值时执行稳健的 online 修正。这利用的是索引高分块常覆盖主分支高分位置的经验规律。</p>
+<p>功耗实验强调全流水线度量。一个投影 kernel 的频率影响可以传给接下来的层，单测核函数耗时容易忽略这部分。报告采用交错顺序 ABBA 降低热与频率历史造成的偏差。表中百分比来自不同实验设置。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=20">原报告 p.20</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=21">原报告 p.21</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=23">原报告 p.23</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=24">原报告 p.24</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=25">原报告 p.25</a>　·　<a href="https://www.minimax.io/blog/m4">MiniMax 官方发布</a></p>
+</section>
+<section id="afd" class="folio "><div class="chapter">训练与推理系统</div><h2>AFD 让注意力小批量服务，也让专家吃到更大的 batch</h2>
+<p>Attention–FFN Disaggregation 将两类层放到不同设备池。每个 attention rank 保持较小微批以照顾单用户延迟，多路微批交给同一个 FFN 组时聚成较大批次，权重读的成本被更多 token 分摊。</p>
+<div class="formula">单专家 FFN FLOPs = 6 × h × f × n<sub>e</sub><br>I(n<sub>e</sub>) = FLOPs / (3β₄hf + c n<sub>e</sub>)<br>稳态流水线间隔 ≈ max(T<sub>attention</sub>, T<sub>FFN</sub>, T<sub>comm</sub>)</div>
+<p>分母第一项是专家权重读取，第二项是随 token 数增加的 activation 流量。batch 很小时每多一个 token 对时间的影响较小，直到 FFN 或通信成为瓶颈。M4 在 attention rank 本地融合多微批共享专家计算，并用 INT8 combine 降低回传流量。</p>
+<p>报告选择 EP16。EP8 权重分片较粗，FFN 的读权重时间较长。EP32 在图 12 的归一化解析模型中降低 crossover 的阶段时间，却仍被相近的<strong>每专家</strong>有效 batch 上限制约，且需要注意力侧跟着加速才能改善流水线间隔。图 12 表达解析模型趋势，绝对 latency 需实测。</p>
+<p>AFD 分开的是网络内部 attention 与 FFN，Forge 的 P/D 切换分开的是推理请求的两个阶段，它们作用在不同维度。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=22">原报告 p.22</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=23">原报告 p.23</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=24">原报告 p.24</a>　·　<a href="https://www.minimax.io/blog/m4">MiniMax 官方发布</a></p>
+</section>
+<section id="megaengine" class="folio "><div class="chapter">训练与推理系统</div><h2>Fast MegaEngine 服务小 batch 与 RL 长尾</h2>
+<figure><img src="../../../assets/minimax-m4/figure-13.png" alt="原报告 Figure 13" loading="eager"><figcaption>单请求解码的持久化 kernel 时间线。专用 rank 提前发布下一层所需的实际块 ID。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=26">原报告 Figure 13 · p.26</a></figcaption></figure>
+<p>报告描述 8 路 TP 的示例。多数 rank 处理主分支 query heads，rank 0 保存各层索引投影与索引 cache，MoE 仍横跨所有 rank。每层在每个设备上以 attention-side 和 MoE-side 两类持久化 kernel 串接。工作组按角色承担 MMA、权重/KV 搬运或跨 rank 写入。</p>
+<p>每个 decoding step 通过早期依赖启动把后继 kernel 接上，让已结束工作组先交出执行资源。TP 规约拆成算子内 reduce-scatter 与 all-gather，通过带 epoch 的 peer records 传递。报告给出 68 层对应主 rank 136 个 kernel、索引 rank 137 个、两段捕获图的执行方式。</p>
+<p>专用 indexer 的执行提前量与模型特征的层差应分别理解。比如层 n+1 的索引特征来自层 n−1 的后注意力残差，专用 rank 在层 n 的流水中处理该索引。早算一层的调度使用了训练好的两层依赖。Figure 13 图例有 rank 范围的内部不一致，器件数量以 §3.3.5 正文和图中 rank 0 / 1–7 标注为依据。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=25">原报告 p.25</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=26">原报告 p.26</a>　·　<a href="https://www.minimax.io/blog/m4">MiniMax 官方发布</a></p>
+</section>
+<section id="curriculum" class="folio "><div class="chapter">预训练与中期训练</div><h2>从 24K 到 1M，分阶段引入工具轨迹</h2>
+<table><thead><tr><th>训练阶段</th><th>上下文与数据</th><th>报告公布的做法</th></tr></thead><tbody>
+<tr><td>预训练</td><td>24K，网页、书籍、学术/PDF、代码、图文交错、视频及专业视觉。</td><td>MSA2 从头启用。WSD 计划，峰值 LR 2×10⁻⁵，weight decay 0.1。</td></tr>
+<tr><td>Mid 1</td><td>192K，引入大量 agent 轨迹，自然语料维持较高比例。</td><td>YaRN 相对 24K 重标定。LR warmup 后线性衰减。</td></tr>
+<tr><td>Mid 2</td><td>1M，调整长度桶，保持自然/轨迹平衡。</td><td>LR 固定在上阶段末值，启用 QAT，切换 DSpark。</td></tr>
+<tr><td>Mid 3</td><td>1M，轨迹主导 ChatML SFT。</td><td>沿用 YaRN 配置，短 warmup + cosine decay，为专家 RL 提供共同起点。</td></tr>
+</tbody></table>
+<p>阶段边界重置优化器状态，并按当前目标长度调整数据桶。长自然文档提供长距离依赖，同时维持通用能力，工具轨迹则教会模型多轮行动的结构。轨迹经去重、评测去污染、低质量轮次改写或 loss mask，再按领域、harness 与 query 分布重配。</p>
+<p>视觉初始化分三步。先按 CoCa 做图文对比加自回归 captioning，再以 VLM 训练引入 3D RoPE，最后向 M4 迁移视觉 encoder 并随机初始化 projector。M4 预训练中 ViT、projector、LLM 联训，ViT 学习率是 LLM 的十分之一。</p>
+<p>官方报告给出中期训练约 0.20P、RL 约 0.21P，其中 P 是预训练计算量。它们对应模型研发阶段的算力比例，绝对预训练 token、总 GPU-hours、完整卡型清单与训练墙钟时长未披露。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=3">原报告 p.3</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=26">原报告 p.26</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=27">原报告 p.27</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=28">原报告 p.28</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=29">原报告 p.29</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=30">原报告 p.30</a>　·　<a href="https://arxiv.org/abs/2309.00071">YaRN</a>　·　<a href="https://arxiv.org/abs/2205.01917">CoCa</a></p>
+</section>
+
+<section id="rl" class="folio "><div class="chapter">后训练</div><h2>先扩展 28 条策略，再用蒸馏合并能力</h2>
+<p>28 位领域“专家”是从同一个 SFT checkpoint 出发的完整策略，团队可把它们部署在不同集群上，分别调整环境、harness、奖励和 RL 超参数。MoE 的 384 位专家是单层内部的 FFN。两处 expert 是不同规模的计算单元。</p>
+<table><thead><tr><th>领域</th><th>训练轨道</th><th>示例能力</th></tr></thead><tbody>
+<tr><td>软件工程</td><td>9</td><td>问题修复、仓库生成、迁移与性能优化。</td></tr>
+<tr><td>终端与通用 Agent</td><td>6</td><td>工作流自动化、深度研究与专业交付。</td></tr>
+<tr><td>计算机使用</td><td>4</td><td>GUI、办公软件与创作工具。</td></tr>
+<tr><td>设计 / 科学 / 金融 / 其他 / 安全</td><td>2 / 2 / 2 / 2 / 1</td><td>设计产物、科学、金融、专业任务及安全研究。</td></tr>
+</tbody></table>
+<p>专家 RL 通过环境反馈找到领域内的更强策略。随后 MOPD 只让学生执行环境，教师在学生到达的状态上提供 token 级评分。全流程相当于先平行搜索，再把部分知识压回统一策略。训练 28 条专家策略与 Forge 个别 MOPD 实验所管理的 40 多个 scoring 模型使用不同计数口径。</p>
+<p>Figure 2 的已观察区间支持“在本次探索尺度继续增益”。跨更大预算的曲线属于作者的后续扩展方向。报告结尾也指出，统一模型在个别任务上的峰值与 token 效率仍有差距。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=4">原报告 p.4</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=29">原报告 p.29</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=30">原报告 p.30</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=34">原报告 p.34</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=35">原报告 p.35</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=48">原报告 p.48</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=65">原报告 p.65</a>　·　<a href="https://www.minimax.io/blog/m4">MiniMax 官方发布</a>　·　<a href="https://arxiv.org/abs/2606.30406">MOPD</a></p>
+</section>
+<section id="msynth" class="folio "><div class="chapter">后训练</div><h2>MSynth 与 Mill，让任务生成和验证迭代起来</h2>
+<p>MSynth 采用 Harbor 的统一任务封装 <code>(Query, World, Verifier)</code>。Query 写用户目标，World 是可复现的环境，Verifier 在 rollout 之后执行测试、状态断言或细粒度 rubrics。软件修复、桌面任务与办公交付可以共享调度接口，同时保留各自的可验证信号。</p>
+<table><thead><tr><th>来源</th><th>形成训练任务的方式</th></tr></thead><tbody>
+<tr><td>标准流水线</td><td>从真实仓库与合并 PR 生成可运行任务，区分修复前失败/修复后通过、从缺失到通过，以及回归测试。</td></tr>
+<tr><td>薄弱类别</td><td>按任务分类统计政策弱点，增加对应类别与语言生态的样本。</td></tr>
+<tr><td>线上失败模式</td><td>从去标识轨迹抽象失败种子，映射到可执行环境，验证目标策略是否确实面对这一问题。</td></tr>
+<tr><td>授权工作区</td><td>借助 opt-in 内部快照恢复对应依赖与执行环境，先清理敏感及泄漏信息。</td></tr>
+</tbody></table>
+<p>Mill 固定需求与基础镜像。Author 先独立尝试一种合格解，再检查原测试。机械校验要求参考解稳定通过、空操作失败、只违反一条要求的反例被拒、替代正确解被接纳。随后让看不到 verifier 的 Solver 实际运行，再由独立 Reviewer 审计。控制器用有界轮次决定交付、保留可用版本、继续修订或淘汰。</p>
+<p>正反两类证明样本约束测试的误判。假阴性会抑制合理多样性，假阳性会鼓励走捷径。报告发现只训练狭窄的定向任务可能造成分布回退，因此将定向任务混入广谱任务池。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=30">原报告 p.30</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=31">原报告 p.31</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=32">原报告 p.32</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=33">原报告 p.33</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=34">原报告 p.34</a>　·　<a href="https://github.com/harbor-framework/harbor">Harbor</a></p>
+</section>
+<section id="cispo" class="folio "><div class="chapter">后训练</div><h2>CISPO 对每个生成 token 做带上限的策略更新</h2>
+<p>以同一 prompt 采样的轨迹组为例。令 r 等于当前训练策略对已采样 token 的概率除以生成时策略的概率。每个 token 用截断后的 r 乘 advantage，再乘当前策略的对数概率求梯度。</p>
+<div class="formula">r<sub>i,t</sub> = exp(log π<sub>θ</sub>(y<sub>i,t</sub>|h) − log π<sub>roll</sub>(y<sub>i,t</sub>|h))<br>
+L = − Σ<sub>i,t</sub> stopgrad(min(r<sub>i,t</sub>,c)) · A<sub>i,t</sub> · log π<sub>θ</sub>(y<sub>i,t</sub>|h) / Σ<sub>i</sub>|y<sub>i</sub>|</div>
+<p><strong>算例。</strong> 假设生成时概率 0.10，当前概率 0.30，教学上限取 2，advantage 为 +0.5。r=3，截断权重为 2，梯度中 log probability 的正向奖励系数为 1。若 advantage 为负，则在上限内压低这个行动的概率。只对 log probability 项求导。</p>
+<p>分母是这组输出 token 总量，同组较长轨迹提供更多 token 项。Forge 记录逐片段策略版本与行为概率，让跨更新完成的长任务仍能按生成时条件校正。奖励按领域给出，如软件测试结果或桌面最终状态。报告还通过 AdamW 的 ε 抑制 LM head 上极小 softmax 残差的自适应放大。</p>
+<p>FP4 rollouts 进一步要求跟踪低精度参数是否真的随训练更新。高精度 master 初始化与随机舍入属于按领域启用的措施。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=34">原报告 p.34</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=35">原报告 p.35</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=36">原报告 p.36</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=47">原报告 p.47</a>　·　<a href="https://arxiv.org/abs/2506.13585">MiniMax-M1 / CISPO</a>　·　<a href="https://kellerjordan.github.io/posts/muon/">Muon</a></p>
+</section>
+<section id="effort" class="folio "><div class="chapter">后训练</div><h2>推理档位同时约束思考长度与交互轮数</h2>
+<figure><img src="../../../assets/minimax-m4/figure-16.png" alt="原报告 Figure 16" loading="eager"><figcaption>在 DeepSWE v1.1 的两种 harness 上，联合惩罚的各档位得到更高通过率和约 20% 更短输出。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=38">原报告 Figure 16 · p.38</a></figcaption></figure>
+<p>对同样的任务，按指定 effort b 采样并在同 b 的子组算相对优势。低档位成本系数 k(b) 更大，随 b 指数衰减。M4 在 DeepSeek-V4.1 的 effort-dependent token penalty 基础上加入交互轮数，并以同组的较低分位数作为长度、轮数的各自基线。</p>
+<div class="formula">r<sub>eff</sub> = −min(C<sub>max</sub>, k(b) · ([ℓ−qℓ]₊/L<sub>norm</sub> + γ[n−qn]₊/N<sub>norm</sub>))</div>
+<p>设参考 1,000 token、5 轮，L<sub>norm</sub>=1,000，N<sub>norm</sub>=10，k=0.1、γ=1、C<sub>max</sub>=0.3。输出 1,400 token、9 轮会扣 0.08。成功轨迹最低奖励仍为 0.7，失败最多为 0。实际训练的系数按任务和档位设定，例子只说明公式。</p>
+<p>联合惩罚让每轮更完整、轮数更少。报告同一初始 checkpoint 的对照中，轨迹总长度约少 20%，单轮平均反而更长。这里考察的是策略行为及其评测前沿。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=36">原报告 p.36</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=37">原报告 p.37</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=38">原报告 p.38</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=56">原报告 p.56</a>　·　<a href="https://arxiv.org/abs/2609.19969">DeepSeek-V4.1-Flash</a>　·　<a href="https://arxiv.org/abs/2402.03300">DeepSeekMath / GRPO</a></p>
+</section>
+<section id="mopd" class="folio "><div class="chapter">后训练</div><h2>MOPD 把教师对学生行动的概率差变成优势</h2>
+<p>学生在环境里使用工具，形成真实交互历史 h。每条样本路由到对应的冻结教师。教师只做批量 prefill，给学生实际抽到的 token y 写回一个标量 log probability。工具返回与历史上下文保持一致。</p>
+<div class="formula">Δ = log π<sub>teacher</sub>(y|h) − log π<sub>roll</sub>(y|h)<br>A<sub>distill</sub> = clip(Δ, −c<sub>A</sub><sup>−</sup>, c<sub>A</sub><sup>+</sup>)</div>
+<p>将 CISPO 中的任务 advantage 换成上式即可。举例，rollout 给 y 0.20，教师给 0.40，Δ=ln2≈0.693。若上边界为 0.5，A 就是 +0.5。教师给 0.05 时，Δ=ln0.25≈−1.386，落在负优势一侧。CISPO 还会对当前策略与生成策略之间的比值独立限幅。</p>
+<p>基础配方用截断后的原始 logprob gap，省去组中心化与标准化。教师侧只传采样 token 的评分，所需输出规模远小于完整词表 logits。专家模型从领域性改善、OOD 表现、token 效率和学生实际吸收困难度四方面决定初始采样权重。</p>
+<p>轨迹保留率、截断率和实际训练 token 会影响混合比例。比如两个领域各抽到 10 条合格轨迹，若平均训练长度分别是 10K 和 100K，后者的 token 项约为前者十倍。Forge 因此监控实际 token 份额与教师差距，阶段切换时调整采样和 active expert。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=39">原报告 p.39</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=40">原报告 p.40</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=41">原报告 p.41</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=43">原报告 p.43</a>　·　<a href="https://arxiv.org/abs/2606.30406">MOPD</a>　·　<a href="https://arxiv.org/abs/2306.13649">On-Policy Distillation</a></p>
+</section>
+<section id="horizon" class="folio "><div class="chapter">后训练</div><h2>短 horizon 先学会开局，再补长任务的收尾</h2>
+<figure><img src="../../../assets/minimax-m4/figure-19.png" alt="原报告 Figure 19" loading="eager"><figcaption>三项基准的 staged horizon 与全长 MOPD 比较。横轴给出相对实验进程，报告正文给出 GPU-hours 的比例。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=43">原报告 Figure 19 · p.43</a></figcaption></figure>
+<p>从同一任务开局出发，学生早期状态更接近教师曾经到达的状态。多轮行动后，两者可能访问不同文件、产生不同中间结果，尾部的教师评分会遇到更大的分布偏移。先限定学生 rollout 和教师评分的最大 horizon，可以有效利用开局信号，也减少采样与 prefill 的成本。</p>
+<p>报告在 DeepSWE v1.1、ProgramBench、AutomationBench 的对照中发现，短前缀阶段用约 10–15% 的全长训练 GPU-hours，闭合到专家差距的约 80% 或更多。之后按领域延长 horizon，学习最终检查等尾部动作，在 40% 全长预算内到达接近或略高于专家的水平。限于这三项实测。</p>
+<p>另一项消融把 Muon 动量从 0.95 调至 0.80，平均教师–学生 logprob gap 平台约从 −0.060 改善到 −0.048。Nesterov 调整后，新梯度的线性权重是 <code>1−β²</code>，0.95 下约 9.75%，0.80 下为 36%。调到 0.50 未见进一步平台收益。它在本实验中减少异步策略漂移上的旧方向惯性。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=41">原报告 p.41</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=42">原报告 p.42</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=43">原报告 p.43</a>　·　<a href="https://arxiv.org/abs/2606.30406">MOPD</a>　·　<a href="https://kellerjordan.github.io/posts/muon/">Muon</a></p>
+</section>
+<section id="forge" class="folio "><div class="chapter">后训练系统</div><h2>Forge 按迭代阶段在推理与训练之间切换资源</h2>
+<figure><img src="../../../assets/minimax-m4/figure-21.png" alt="原报告 Figure 21" loading="eager"><figcaption>训练 batch 收齐后，主设备池转 Trainer，残留长尾交给 Fast MegaEngine。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=45">原报告 Figure 21 · p.45</a></figcaption></figure>
+<p>新权重使上一轮的 KV 需要重建，先让多数节点做 re-prefill，随后按预测负载切换 P/D。AFlow 每 5 秒汇报会话阶段、工具耗时、预计返回 token 与剩余轮数，Forge 用实时 profile、HBM 预算和切换成本找 P/D 配比。短时波峰由队列吸收，持续超负载再切角色。</p>
+<p>报告的在线原地切换约 5–10 秒，预测式调度的有效 rollout 吞吐比固定 P/D、被动 P/D 分别高 51%、13%。Windowed FIFO 仅接纳有限窗口内的组，最老未完成组可能拖住补入新 prompt。Fast MegaEngine 提前接管预计最慢的请求，在主池训练时继续做小批量解码。报告的部署中，P90/P99 off-policy staleness 分别下降 37%/68%。</p>
+<p>在 OPD 中，Expert Nodes 与学生生成并行评分。主节点开始训练时，剩下的少数学生会话可以迁入较空闲的专家节点快车道。该流程同时缩短最旧样本等待和策略版本跨度。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=43">原报告 p.43</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=44">原报告 p.44</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=45">原报告 p.45</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=46">原报告 p.46</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=47">原报告 p.47</a>　·　<a href="https://www.minimax.io/news/forge-scalable-agent-rl-framework-and-algorithm">MiniMax Forge</a></p>
+</section>
+<section id="checkpoint" class="folio "><div class="chapter">后训练系统</div><h2>教师热切换与 AFlow 的会话层</h2>
+<p><strong>Checkpoint Service。</strong> 将教师权重从文件系统预载到分布式存储池，权重切换时经 RDMA 取目标分片。对约 3T 级模型，报告把每次切换的权重读取开销从文件系统路径的 100 秒以上压到 10 秒以内。相同 base 的专家 delta 经压缩约为完整 checkpoint 的 1%–10%。</p>
+<p>正常时按队列深度与切换收益分配实例。训练窗口若只卡在少量尚未评分的样本，调度器优先切到阻塞样本的教师。每迭代异步保存状态，推理进程崩溃时可由本机 holder 保留 HBM 权重，报告约 7 秒恢复。机器故障则从 standby 节点池补位，环境和前缀依托 AFlow 保留。</p>
+<p><strong>AFlow。</strong> 外部 harness 通过兼容 OpenAI、Anthropic 的统一 gateway 路由到策略服务。Gateway 将请求映射为训练 token、行为概率、轨迹 ID，并标记主对话、上下文压缩和辅助调用。训练按这些元信息决定哪些生成片段计入梯度。上层任务配置可接 Harbor、Uni-Agent 形式，环境状态与模型训练过程分开管理。</p>
+<p>这套结构让训练能沿用真实 harness 的提示、工具接口和压缩行为，同时保留算法所需的 token 与策略记录。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=47">原报告 p.47</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=48">原报告 p.48</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=49">原报告 p.49</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=53">原报告 p.53</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=54">原报告 p.54</a>　·　<a href="https://www.minimax.io/news/forge-scalable-agent-rl-framework-and-algorithm">MiniMax Forge</a>　·　<a href="https://github.com/harbor-framework/harbor">Harbor</a></p>
+</section>
+<section id="tree-msa" class="folio "><div class="chapter">后训练系统</div><h2>Tree-MSA 在训练时把共享前缀算一次</h2>
+<figure><img src="../../../assets/minimax-m4/figure-25.png" alt="原报告 Figure 25" loading="eager"><figcaption>把同一轨迹的调用组织成前缀树，再以主路径优先填充固定容量的训练行。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=50">原报告 Figure 25 · p.50</a></figcaption></figure>
+<p>历史压缩、子 agent 调用及分支重试让同一轨迹里的调用共享很长的祖先前缀。把两条 <code>P+A</code>、<code>P+B</code> 分别展开会计算两遍 P。前缀树保存 P 一次，A 的 token 只访问 P 与 A 的祖先，B 类似，两个 sibling 之间屏蔽。</p>
+<p>共享按 MSA2 KV-block 边界组织。主分支的 tree mask 与索引扫描的 tree mask 使用同一可见祖先口径，防止索引召回 sibling。随后按位置映射还原每次调用并累积 loss，共享节点收到各分支正确的反向贡献。文中等价性是对相同可见历史、相同目标与掩码作出的说明。</p>
+<p>序列行有固定容量，跨行时需复制必要祖先。最长主路径优先填入首行，尽量把需要很深祖先的短叉也放在同一行，把浅分支移到下一行。CP 按实际祖先扫描工作量均衡，物理序列下标相同也可能有不同可见长度。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=49">原报告 p.49</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=50">原报告 p.50</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=51">原报告 p.51</a>　·　<a href="https://www.minimax.io/news/forge-scalable-agent-rl-framework-and-algorithm">MiniMax Forge</a></p>
+</section>
+<section id="rar" class="folio "><div class="chapter">后训练系统</div><h2>让 rollout 的观测回流到专家、草稿器与视觉编码</h2>
+<figure><img src="../../../assets/minimax-m4/figure-27.png" alt="原报告 Figure 27" loading="eager"><figcaption>编码任务上，联合训练加 RAR 使接受长度维持在约 4.4–4.6，EAL 含 bonus token。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=52">原报告 Figure 27 · p.52</a></figcaption></figure>
+<p><strong>专家：</strong> rollout 带回每 token 的专家指派。Trainer 依据聚合负载交换跨节点专家及其优化器状态，在当前层用临时缓冲复制本机热专家。下一轮 rollout 则可持有常驻副本。与无 EPLB 基线相比，报告给出训练效率约 +15%、decode +18%、小 EP 下 prefill +6%。</p>
+<p><strong>草稿器：</strong>随着主策略更新，冻结 DSpark 接受长度会降低。RAR 把推理中实际出现的 draft anchor 记录下来，让训练从真实起点抽样。前一轮拒收后的高熵位置更常成为新起点，均匀抽样会分给这些位置过少的预算。冻结草稿的首尾十步均值 4.42→4.23，仅联合训练接近该轨迹，联合训练加 RAR 则维持上面的区间。</p>
+<p><strong>视觉：</strong> RL 阶段冻结 ViT 与 projector，并确保训练和推理预处理位级一致，即可跨训练与 rollout 复用 Vision Encoder embedding。缓存 miss 才远程分批计算并通过 RDMA 流式传输，报告多模态 RL 端到端平均吞吐提升 4.6%。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=50">原报告 p.50</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=51">原报告 p.51</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=52">原报告 p.52</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=53">原报告 p.53</a>　·　<a href="https://arxiv.org/abs/2607.05147">DSpark</a>　·　<a href="https://www.minimax.io/news/forge-scalable-agent-rl-framework-and-algorithm">MiniMax Forge</a></p>
+</section>
+
+<section id="evaluation" class="folio "><div class="chapter">评测与复现</div><h2>报告的分数能回答哪些问题</h2>
+<table><thead><tr><th>代表基准</th><th>M4</th><th>同表对照或口径</th></tr></thead><tbody>
+<tr><td>FrontierCode-AA 2.0</td><td>33.0</td><td>DeepSeek-V4.1-Flash-1017 28.2，Fable 5.2 48.8。Artificial Analysis 使用 Stirrup。</td></tr>
+<tr><td>ProgramBench</td><td>40.0</td><td>Kimi K3.1 Pro 31.5，Opus 5.5 65.0。M4 内部用 OpenCode v2.2.7。</td></tr>
+<tr><td>Terminal Bench 4.1</td><td>56.6</td><td>Kimi K3.1 Pro 68.2。报告汇总了不同 harness 的结果。</td></tr>
+<tr><td>Agent Arena Index</td><td>1194</td><td>Kimi K3.1 Pro 1146，Fable 5.2 1433。榜单截至 12 月 3 日。</td></tr>
+<tr><td>OSWorld v2.1</td><td>80.0</td><td>Full Set、Claude Code 与 MiniMax Computer-Use MCP。Fable 5.2 的 Offline Set 应单读。</td></tr>
+<tr><td>Posttrain Bench v1.2 / Finance Agent v2</td><td>38.2 / 66.7</td><td>前者为官方协议下内部跑分。后者由 Vals.ai 评估。</td></tr>
+</tbody></table>
+<p>按报告所列模型与快照，M4 在 30 个基准中有 27 项领先开放权重对照组，主表使用 Max effort，默认温度 1.0、top-p 0.95。某些项目来自第三方服务、厂商公开资料与内部评估的混合。WebDev 的 M4 用 AutoEval，对照用人工票。表格适合看强项与剩余差距，消融实验更适合追问单个训练机制的效果。</p>
+<p>从 low 到 max，Code++、OSWorld、Frontier Finance 分别提高 18.3、10.6、7.4 个百分点，输出长度分别为 1.5×、1.9×、5.7×。同一档位的成本收益随任务改变。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=54">原报告 p.54</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=55">原报告 p.55</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=56">原报告 p.56</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=57">原报告 p.57</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=76">原报告 p.76</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=77">原报告 p.77</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=78">原报告 p.78</a>　·　<a href="https://artificialanalysis.ai/evaluations/frontiercode-2-0">FrontierCode-AA 2.0</a>　·　<a href="https://arena.ai/leaderboard/agent">Agent Arena</a></p>
+</section>
+<section id="serving-evidence" class="folio "><div class="chapter">评测与复现</div><h2>950DT 的 1,589 tps/chip 应如何阅读</h2>
+<p>Figure 1 在约 100 tps/user 的运行点给出 1,589 tps/chip，两个数字分别对应单会话生成速度与每芯片聚合解码吞吐。GB200/GB300 同图点来自 SemiAnalysis InferenceX，模型、芯片、内核、并行和测量配置共同影响结果。该点可用来观察 M4 整套部署在特定运行点的效率。</p>
+<table><thead><tr><th>数字</th><th>比较单位</th><th>使用方式</th></tr></thead><tbody>
+<tr><td>4.48× / 8.00×</td><td>FP8 prefill / decode attention kernel，相对 MSA</td><td>算法与器件执行的局部效率</td></tr>
+<tr><td>1,589 tps/chip @ 100 tps/user</td><td>M4 在 Ascend 950DT 的解码运行点</td><td>与站在相近用户速度处的系统点比较</td></tr>
+<tr><td>51% / 13%</td><td>Forge 有效 rollout 吞吐，固定 / 被动 P/D 基线</td><td>强调单位时间完成的轨迹，包含工作负载结构</td></tr>
+<tr><td>20% / 21%</td><td>相对预训练算力的 mid-training / RL 支出</td><td>用于看训练阶段的资源分配</td></tr>
+</tbody></table>
+<p>报告列出华为 Ascend 950DT 与平头哥真武 M890 超节点，公开细节集中在自研 MFlashKV、AFD、Fast MegaEngine、Forge 和 MagiSparse。复刻这组数字需要完整的硬件、引擎、上下文分布、缓存命中、并发、精度与服务约束。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=1">原报告 p.1</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14">原报告 p.14</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=20">原报告 p.20</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=46">原报告 p.46</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=47">原报告 p.47</a>　·　<a href="https://www.minimax.io/blog/m4">MiniMax 官方发布</a>　·　<a href="https://inferencex.semianalysis.com/">SemiAnalysis InferenceX</a></p>
+</section>
+<section id="cases" class="folio "><div class="chapter">评测与复现</div><h2>长任务案例展示了模型如何接住工具链</h2>
+<figure><img src="../../../assets/minimax-m4/figure-29.png" alt="原报告 Figure 29" loading="eager"><figcaption>石拱和 Jacquard 织机案例。工作结果来自同一套结构约束下的建模、渲染和可视化。 <a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=58">原报告 Figure 29 · p.58</a></figcaption></figure>
+<p>设计案例把真实素材、几何、动画和最终展示串成同一个任务。读者可以用中间产物是否能被下游工具继续使用来判断工作流完成度。官方展示还包括长时浏览器构建，适合观察持续工程能力和工具链组合，不同于标准分布上的通过率统计。</p>
+<p>报告的 EDA 案例从 MSA 规格开始，生成 RTL、测试平台、物理 flow 并在两种 FPGA 平台验证。报告称硬件在 100 MHz 下通过 4,920 万向量的逐位对照，32K 单注意力层 136 μs。该案例描述专用 MSA 实现。财经案例跨资料、计算与产物审阅，体现环境和证据链的作用。</p>
+<p>安全相关章节记录了公开版本的能力收敛与风险管理。发布实证与真实行业使用需要关注权限、任务环境和最终验证。作者也报告了专业任务细粒度约束、桌面用户焦点争用与教师整合冲突等限制。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=57">原报告 p.57</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=58">原报告 p.58</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=60">原报告 p.60</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=61">原报告 p.61</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=62">原报告 p.62</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=63">原报告 p.63</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=64">原报告 p.64</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=65">原报告 p.65</a>　·　<a href="https://www.minimax.io/blog/m4">MiniMax 官方发布</a></p>
+</section>
+<section id="provenance" class="folio "><div class="chapter">技术溯源</div><h2>从公开上游到 M4 的具体改动</h2>
+<div class="paths">
+<div><span>MSA + Shazeer MQA</span><i></i><strong>MSA2 共用 KV、16-token 块、两层 lookahead</strong></div>
+<div><span>DeepSeek-V4 / Qwen3.8-Next</span><i></i><strong>索引 key 压缩思路，M4 用可学习 query 4→1 池化</strong></div>
+<div><span>DeepSeek-V4 的 VO-RoPE</span><i class="dash"></i><strong>共享 KV 与位置通道的设计比较</strong></div>
+<div><span>MagiAttention / UltraEP + DeepEP</span><i></i><strong>MagiSparse 双分支 CP / 异步专家副本</strong></div>
+<div><span>M2 MTP / DSpark / DeepSeek-V4.1</span><i></i><strong>五层 DSpark 与 RAR / 联合轮数惩罚</strong></div>
+<div><span>MiniMax-M1 / MOPD</span><i></i><strong>CISPO 专家 RL / 逐步扩 horizon 的教师合并</strong></div>
+<div><span>原文 KV 形状与精度</span><i class="dot"></i><strong>1M 历史约 17 GiB 主分支容量估算</strong></div>
+</div>
+<div class="legend"><span><i></i>明确采用 / 已披露改造</span><span><i class="dash"></i>相关但非直接祖先</span><span><i class="dot"></i>分析推导</span></div>
+<p>MSA2 的直接前身为 MiniMax Sparse Attention。DeepSeek-V4 与 Qwen3.8-Next 是索引序列压缩这一设计点的引用，VO-RoPE 是值路径的位置编码对照。Muon 的形状缩放来自 Moonlight 路线，新的 10 步系数由 M4 附录给出。Forge 延续 MiniMax 此前公开介绍的后训练框架，M4 描述了多教师和细粒度异步调度的扩展。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5">原报告 p.5</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=6">原报告 p.6</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=7">原报告 p.7</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=9">原报告 p.9</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=11">原报告 p.11</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=15">原报告 p.15</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=17">原报告 p.17</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=36">原报告 p.36</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=40">原报告 p.40</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=43">原报告 p.43</a>　·　<a href="https://arxiv.org/abs/2606.13392">MiniMax Sparse Attention</a>　·　<a href="https://arxiv.org/abs/2608.30320">Qwen3.8-Next</a>　·　<a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4</a>　·　<a href="https://arxiv.org/abs/2609.19969">DeepSeek-V4.1-Flash</a>　·　<a href="https://www.minimax.io/news/forge-scalable-agent-rl-framework-and-algorithm">MiniMax Forge</a>　·　<a href="https://arxiv.org/abs/2606.30406">MOPD</a></p>
+</section>
+<section id="code-audit" class="folio "><div class="chapter">技术溯源</div><h2>报告、代码与推导各自能核对到什么</h2>
+<p>M4 官方仓库固定版本 <code>8ec83a291b93a335f62850d78fb46895af75c4b7</code> 仅见 README、报告和两项图形资源，原报告附件与该版本的 PDF SHA-256 一致。2026-12-04 核查时，官方提供 API/产品入口，仓库标明模型权重待发。M4 配置、checkpoint 许可证以及 MSA2/MFlashKV 的可执行实现有待后续披露。</p>
+<table><thead><tr><th>材料</th><th>已核查</th><th>能支持的结论</th></tr></thead><tbody>
+<tr><td>M4 官方 PDF Eq. 1–6、11–20</td><td>KV 复用、稀疏选择、提前量、内核和 AFD 成本模型。</td><td>可重建教学前向及容量估算，kernel 实测范围依原文。</td></tr>
+<tr><td>MiniMax-AI/MSA 固定版本 README</td><td>第 91–124 行示例 <code>page_size=128, topk=16</code>，先生成 proxy block scores，再选块，再把 ID 传入稀疏 FMHA。</td><td>旧版 SM100 调用链可核查。本文用报告公式解释 M4 的 16×128、共享 KV 与两层 lookahead。</td></tr>
+<tr><td>MiniMax-AI/MSA 适配器</td><td><code>sparse_fmha_adapter.py</code> 包含 <code>kv_indices</code> 向 page table 转换，以及 sparse prefill 调用参数。</td><td>明确旧版软件接口。当前示例中的页大小、目录与 license 均有版本边界。</td></tr>
+<tr><td>未披露的规模项</td><td>绝对训练 token、各语种/模态具体占比、整个训练的 accelerator-hours、峰值卡数、全程 MFU/ETTR 数值。</td><td>保留已公布的相对算力、调度观测、特定硬件部署点与图示拓扑。</td></tr>
+</tbody></table>
+<p>对比结论集中在三个可追溯的环节：MSA2 提供实际的稀疏访问集合，MFlashKV 把集合调度成少量页读，Forge 用便宜的长轨迹推理扩展领域 RL。把这些环节连起来，比单看参数、榜单或内核倍数更能解释报告的设计。</p>
+<p class="source">来源　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=1">原报告 p.1</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=3">原报告 p.3</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5">原报告 p.5</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=27">原报告 p.27</a>　·　<a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=65">原报告 p.65</a>　·　<a href="https://www.minimax.io/blog/m4">MiniMax 官方发布</a>　·　<a href="https://github.com/MiniMax-AI/MiniMax-M4/tree/8ec83a291b93a335f62850d78fb46895af75c4b7">M4 官方仓库 · 固定版本</a>　·　<a href="https://github.com/MiniMax-AI/MSA/blob/80434d7f67877c6570ca19cac444b84bc9855dac/README.md#L91-L124">MSA README · L91–124</a>　·　<a href="https://github.com/MiniMax-AI/MSA/blob/80434d7f67877c6570ca19cac444b84bc9855dac/python/fmha_sm100/sparse_fmha_adapter.py#L226-L270">MSA sparse prefill adapter · L226–270</a></p>
+</section>
+<section id="references" class="folio"><h2>原报告与参考资料</h2><p>所引图表用于解释对应机制。原报告、图表及品牌标志归 MiniMax 与各权利人所有。</p><p><a href="https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 官方技术报告 · 78 页</a> · <a href="https://github.com/MiniMax-AI/MiniMax-M4/tree/8ec83a291b93a335f62850d78fb46895af75c4b7">M4 官方仓库 · 固定版本</a></p><ol class="refgrid"><li><a href="https://www.minimax.io/blog/m4">MiniMax 官方发布</a></li><li><a href="https://github.com/MiniMax-AI/MiniMax-M4/tree/8ec83a291b93a335f62850d78fb46895af75c4b7">M4 官方仓库 · 固定版本</a></li><li><a href="https://arxiv.org/abs/2606.13392">MiniMax Sparse Attention</a></li><li><a href="https://github.com/MiniMax-AI/MSA/blob/80434d7f67877c6570ca19cac444b84bc9855dac/README.md#L91-L124">MSA README · L91–124</a></li><li><a href="https://github.com/MiniMax-AI/MSA/blob/80434d7f67877c6570ca19cac444b84bc9855dac/python/fmha_sm100/sparse_fmha_adapter.py#L226-L270">MSA sparse prefill adapter · L226–270</a></li><li><a href="https://arxiv.org/abs/1911.02150">MQA</a></li><li><a href="https://arxiv.org/abs/2104.09864">RoFormer / RoPE</a></li><li><a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4</a></li><li><a href="https://arxiv.org/abs/2609.19969">DeepSeek-V4.1-Flash</a></li><li><a href="https://arxiv.org/abs/2608.30320">Qwen3.8-Next</a></li><li><a href="https://arxiv.org/abs/2309.00071">YaRN</a></li><li><a href="https://arxiv.org/abs/2010.11929">Vision Transformer</a></li><li><a href="https://arxiv.org/abs/2205.01917">CoCa</a></li><li><a href="https://kellerjordan.github.io/posts/muon/">Muon</a></li><li><a href="https://arxiv.org/abs/2502.16982">Muon is Scalable</a></li><li><a href="https://arxiv.org/abs/2505.16932">Polar Express</a></li><li><a href="https://arxiv.org/abs/2408.15664">Auxiliary-Loss-Free Load Balancing</a></li><li><a href="https://arxiv.org/abs/2202.09368">Expert Choice Routing</a></li><li><a href="https://arxiv.org/abs/2506.13585">MiniMax-M1 / CISPO</a></li><li><a href="https://arxiv.org/abs/2605.26494">MiniMax-M2 Series</a></li><li><a href="https://arxiv.org/abs/2607.05147">DSpark</a></li><li><a href="https://arxiv.org/abs/2606.04101">UltraEP</a></li><li><a href="https://github.com/deepseek-ai/DeepEP">DeepEP</a></li><li><a href="https://github.com/SandAI-org/MagiAttention">MagiAttention</a></li><li><a href="https://www.minimax.io/news/forge-scalable-agent-rl-framework-and-algorithm">MiniMax Forge</a></li><li><a href="https://github.com/harbor-framework/harbor">Harbor</a></li><li><a href="https://arxiv.org/abs/2402.03300">DeepSeekMath / GRPO</a></li><li><a href="https://arxiv.org/abs/2606.30406">MOPD</a></li><li><a href="https://arxiv.org/abs/2306.13649">On-Policy Distillation</a></li><li><a href="https://artificialanalysis.ai/evaluations/frontiercode-2-0">FrontierCode-AA 2.0</a></li><li><a href="https://arena.ai/leaderboard/agent">Agent Arena</a></li><li><a href="https://inferencex.semianalysis.com/">SemiAnalysis InferenceX</a></li></ol></section><footer>Technical Report Notes · MiniMax-M4</footer></main></div>
+<script>window.reportReady=false;Promise.allSettled([...document.images].map(i=>i.decode())).then(()=>{document.documentElement.dataset.reportReady='true';window.reportReady=true});const links=[...document.querySelectorAll('aside nav a')];const activate=()=>{let target=links[0];for(const l of links){if(document.querySelector(l.hash).getBoundingClientRect().top<150)target=l}for(const l of links)l.classList.toggle('active',l===target)};addEventListener('scroll',activate,{passive:true});activate();for(const link of document.querySelectorAll('.mobile-nav a'))link.addEventListener('click',()=>link.closest('details').open=false);</script></body></html>

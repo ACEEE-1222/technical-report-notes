@@ -44,6 +44,12 @@
       <td><a href="https://aceee-1222.github.io/technical-report-notes/Xiaomi/MiMo-V2.6/analysis/mimo-v2.6-analysis.html">HTML 分析</a></td>
       <td><a href="Xiaomi/MiMo-V2.6/analysis/mimo-v2.6-analysis.pdf">PDF 分析</a></td>
     </tr>
+    <tr>
+      <td>MiniMax</td>
+      <td>MiniMax-M4</td>
+      <td><a href="https://aceee-1222.github.io/technical-report-notes/MiniMax/M4/analysis/minimax-m4-analysis.html">HTML 分析</a></td>
+      <td><a href="MiniMax/M4/analysis/minimax-m4-analysis.pdf">PDF 分析</a></td>
+    </tr>
   </tbody>
 </table>
 
