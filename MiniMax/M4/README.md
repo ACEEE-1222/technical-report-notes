@@ -5,7 +5,6 @@
 - [HTML 在线阅读](https://aceee-1222.github.io/technical-report-notes/MiniMax/M4/analysis/minimax-m4-analysis.html)
 - [PDF 解读](analysis/minimax-m4-analysis.pdf)
 - [全页总览](analysis/minimax-m4-overview.png)
-- [小红书预览图](preview/)
 - [MiniMax 官方原报告](https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf)
 - [固定版本的官方仓库](https://github.com/MiniMax-AI/MiniMax-M4/tree/8ec83a291b93a335f62850d78fb46895af75c4b7)
 - [来源与核查索引](analysis/sources.json)
