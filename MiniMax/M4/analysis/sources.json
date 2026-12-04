@@ -149,7 +149,7 @@
     ],
     "inferencex": [
       "SemiAnalysis InferenceX",
-      "https://inferencex.semianalysis.com/"
+      "https://github.com/SemiAnalysisAI/InferenceX"
     ]
   },
   "sections": [
@@ -477,7 +477,7 @@
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=46",
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=47",
         "https://www.minimax.io/blog/m4",
-        "https://inferencex.semianalysis.com/"
+        "https://github.com/SemiAnalysisAI/InferenceX"
       ]
     },
     {
@@ -564,7 +564,7 @@
         "https://arxiv.org/abs/2306.13649",
         "https://artificialanalysis.ai/evaluations/frontiercode-2-0",
         "https://arena.ai/leaderboard/agent",
-        "https://inferencex.semianalysis.com/"
+        "https://github.com/SemiAnalysisAI/InferenceX"
       ]
     }
   ],
