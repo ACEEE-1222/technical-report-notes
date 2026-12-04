@@ -7,20 +7,11 @@
   },
   "msaRevision": "80434d7f67877c6570ca19cac444b84bc9855dac",
   "figures": {
-    "2": 4,
     "3": 5,
-    "4": 7,
-    "6": 12,
-    "7": 15,
-    "9": 17,
     "11": 21,
-    "13": 26,
-    "16": 38,
     "19": 43,
     "21": 45,
-    "25": 50,
-    "27": 52,
-    "29": 58
+    "28": 56
   },
   "sources": {
     "official": [
@@ -152,12 +143,138 @@
       "https://github.com/SemiAnalysisAI/InferenceX"
     ]
   },
+  "facts": [
+    {
+      "pages": [
+        1,
+        27
+      ],
+      "fact": "2.74T total, 66B active, hidden 7168, 68 MSA2 layers, 4 dense then 64 MoE, 384 routed, top-4, 1 shared, expert width 5120."
+    },
+    {
+      "pages": [
+        5,
+        6,
+        7
+      ],
+      "fact": "MSA2 main branch 128 Q heads, shared 256D KV; K 64 rotary plus 192 content, V content only. Indexer 16x128D Q, one index key head, 4-to-1 learned pooling, max across queries heads and within-block windows. 128 blocks x 16 tokens; sink/local included. Backbone detached for index KL. Layer n gets layer n-2 post-attention residual."
+    },
+    {
+      "pages": [
+        13,
+        14,
+        21,
+        22
+      ],
+      "fact": "256 8-bit elements x16 = 4 KiB. 68-layer main-cache payload derived as 17 GiB at 2^20 positions; 512 KiB per layer maximum distinct recall before hits. MFlashKV local or remote SSD, HBM indices/sink/local/hot; separate GPU I/O submission and completion."
+    },
+    {
+      "pages": [
+        12,
+        14
+      ],
+      "fact": "MSA2 vs MSA attention kernels only: 3.98x BF16 fwd, 1.54x BF16 bwd, 4.48x FP8 prefill, 8.00x FP8 decode. Excludes index computation and TopK."
+    },
+    {
+      "pages": [
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "fact": "~10% kernel gain speculative online softmax, separate index device group ~10% lower E2E latency with <2% throughput loss, TP fusion ~8% E2E latency reduction, ~6% multi-layer prefill latency from power-aware output projection. EP16 AFD chosen in reported regime. MegaEngine 8 GPUs, rank0 indexing, 136/137 chained kernels."
+    },
+    {
+      "pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        27
+      ],
+      "fact": "ViT 32 layers ~631M, 2x14x14 temporal patches, 2x2 spatial merge, 26+26+26+2 vision RoPE. Text routes by biased score with unadjusted weighting; each expert selects top visual tokens per block. AdamW exceptions in Muon, 0.2 sqrt(max(m,n)), 10-step schedule. QAT at 1M, experts FP4, main attention FP8; MTP replaced by five-layer DSpark with stopped backbone gradient."
+    },
+    {
+      "pages": [
+        3,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "fact": "24K pretraining, 192K agentic mid-training, 1M mid-training, then SFT. Text/images/videos; mid ~20% and RL ~21% of pretraining compute. Absolute training tokens and fully scoped training hardware/time/cluster MFU not disclosed."
+    },
+    {
+      "pages": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "fact": "Harbor triplets and Mill verifier correction. 28 specialist policies: 9 coding, 6 terminal/agent, 4 CU, 2 each design/science/finance/other, 1 security. All trained from shared SFT cold start."
+    },
+    {
+      "pages": [
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "fact": "CISPO upper-clips importance weights, stops gradients through weight, token aggregation. Reasoning and turn penalty uses subgroup quantiles and bounded cap. Joint penalty ~20% fewer tokens in tested task/harness curves."
+    },
+    {
+      "pages": [
+        40,
+        41,
+        42,
+        43
+      ],
+      "fact": "MOPD sampled-token logprob difference clipped, combined with CISPO; no outcome advantage in base recipe. Prefix first ~80% gap closed in ~10-15% full-length GPU-hours for three benchmarks; then near specialist within 40% budget. Momentum beta 0.95=>0.80, mean gap −0.060=>−0.048."
+    },
+    {
+      "pages": [
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54
+      ],
+      "fact": "Forge 5s telemetry, ~5–10s P/D reconfiguration, +51%/+13% trajectories throughput against static/reactive, −37%/−68% P90/P99 staleness. Teacher switch <10s, deltas 1–10%; RAR EAL 4.4–4.6, frozen 4.42=>4.23. Shared Vision Encoder +4.6% on tested multimodal RL loads."
+    },
+    {
+      "pages": [
+        1,
+        55,
+        56,
+        64,
+        65,
+        76,
+        77,
+        78
+      ],
+      "fact": "950DT 1589 tps/chip at 100 tps/user; GB200/GB300 baseline sources InferenceX. Table 2 M4 Max effort, default temperature 1.0/top-p .95. 27 of 30 against listed open-weight peers. WebDev AutoEval vs human votes, OSWorld Full/Offline difference."
+    }
+  ],
   "sections": [
     {
       "id": "reading",
       "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=4",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=3",
+        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5",
+        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=21",
         "https://www.minimax.io/blog/m4"
       ]
     },
@@ -165,379 +282,79 @@
       "id": "architecture",
       "links": [
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=10",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=27",
+        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14",
         "https://arxiv.org/abs/2606.13392",
+        "https://github.com/MiniMax-AI/MSA/blob/80434d7f67877c6570ca19cac444b84bc9855dac/README.md#L91-L124",
         "https://arxiv.org/abs/1911.02150"
-      ]
-    },
-    {
-      "id": "shared-kv",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=6",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14",
-        "https://arxiv.org/abs/1911.02150",
-        "https://arxiv.org/abs/2104.09864",
-        "https://arxiv.org/abs/2606.19348"
-      ]
-    },
-    {
-      "id": "indexer",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=6",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=7",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14",
-        "https://arxiv.org/abs/2606.13392",
-        "https://arxiv.org/abs/2606.19348",
-        "https://arxiv.org/abs/2608.30320"
-      ]
-    },
-    {
-      "id": "lookahead",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=6",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=7",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=21",
-        "https://arxiv.org/abs/2606.13392",
-        "https://github.com/MiniMax-AI/MSA/blob/80434d7f67877c6570ca19cac444b84bc9855dac/README.md#L91-L124"
-      ]
-    },
-    {
-      "id": "vision",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=7",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=8",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=9",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=27",
-        "https://arxiv.org/abs/2010.11929",
-        "https://arxiv.org/abs/2205.01917"
-      ]
-    },
-    {
-      "id": "moe",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=9",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=10",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=15",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=51",
-        "https://arxiv.org/abs/2408.15664",
-        "https://arxiv.org/abs/2202.09368"
-      ]
-    },
-    {
-      "id": "muon",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=9",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=10",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=77",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=78",
-        "https://kellerjordan.github.io/posts/muon/",
-        "https://arxiv.org/abs/2502.16982",
-        "https://arxiv.org/abs/2505.16932"
-      ]
-    },
-    {
-      "id": "precision",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=10",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=11",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=28",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=36",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=52",
-        "https://arxiv.org/abs/2605.26494",
-        "https://arxiv.org/abs/2607.05147",
-        "https://arxiv.org/abs/2609.19969",
-        "https://arxiv.org/abs/2309.00071"
       ]
     },
     {
       "id": "systems",
       "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=12",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=11",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=13",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14",
-        "https://arxiv.org/abs/2606.13392"
-      ]
-    },
-    {
-      "id": "mflashkv",
-      "links": [
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=21",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=22",
-        "https://www.minimax.io/blog/m4"
-      ]
-    },
-    {
-      "id": "cache-budget",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=6",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=21",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=22",
-        "https://www.minimax.io/blog/m4"
-      ]
-    },
-    {
-      "id": "parallel",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=15",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=16",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=17",
-        "https://arxiv.org/abs/2606.04101",
-        "https://github.com/deepseek-ai/DeepEP"
-      ]
-    },
-    {
-      "id": "magisparse",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=17",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=18",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=19",
-        "https://github.com/SandAI-org/MagiAttention"
-      ]
-    },
-    {
-      "id": "serving",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=20",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=21",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=23",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=24",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=25",
-        "https://www.minimax.io/blog/m4"
-      ]
-    },
-    {
-      "id": "afd",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=22",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=23",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=24",
-        "https://www.minimax.io/blog/m4"
-      ]
-    },
-    {
-      "id": "megaengine",
-      "links": [
+        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=1",
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=26",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=25",
-        "https://www.minimax.io/blog/m4"
+        "https://www.minimax.io/blog/m4",
+        "https://github.com/SemiAnalysisAI/InferenceX"
       ]
     },
     {
       "id": "curriculum",
       "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=3",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=26",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=27",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=28",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=29",
+        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=7",
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=30",
         "https://arxiv.org/abs/2309.00071",
-        "https://arxiv.org/abs/2205.01917"
+        "https://kellerjordan.github.io/posts/muon/",
+        "https://arxiv.org/abs/2607.05147"
       ]
     },
     {
       "id": "rl",
       "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=4",
+        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=43",
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=29",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=30",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=34",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=35",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=48",
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=65",
-        "https://www.minimax.io/blog/m4",
-        "https://arxiv.org/abs/2606.30406"
-      ]
-    },
-    {
-      "id": "msynth",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=30",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=31",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=32",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=33",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=34",
-        "https://github.com/harbor-framework/harbor"
-      ]
-    },
-    {
-      "id": "cispo",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=34",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=35",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=36",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=47",
         "https://arxiv.org/abs/2506.13585",
-        "https://kellerjordan.github.io/posts/muon/"
-      ]
-    },
-    {
-      "id": "effort",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=38",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=36",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=37",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=56",
-        "https://arxiv.org/abs/2609.19969",
-        "https://arxiv.org/abs/2402.03300"
-      ]
-    },
-    {
-      "id": "mopd",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=39",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=40",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=41",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=43",
         "https://arxiv.org/abs/2606.30406",
-        "https://arxiv.org/abs/2306.13649"
-      ]
-    },
-    {
-      "id": "horizon",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=43",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=41",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=42",
-        "https://arxiv.org/abs/2606.30406",
-        "https://kellerjordan.github.io/posts/muon/"
+        "https://arxiv.org/abs/2609.19969"
       ]
     },
     {
       "id": "forge",
       "links": [
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=45",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=43",
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=44",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=46",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=47",
-        "https://www.minimax.io/news/forge-scalable-agent-rl-framework-and-algorithm"
-      ]
-    },
-    {
-      "id": "checkpoint",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=47",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=48",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=49",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=53",
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=54",
         "https://www.minimax.io/news/forge-scalable-agent-rl-framework-and-algorithm",
-        "https://github.com/harbor-framework/harbor"
-      ]
-    },
-    {
-      "id": "tree-msa",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=50",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=49",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=51",
-        "https://www.minimax.io/news/forge-scalable-agent-rl-framework-and-algorithm"
-      ]
-    },
-    {
-      "id": "rar",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=52",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=50",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=51",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=53",
-        "https://arxiv.org/abs/2607.05147",
-        "https://www.minimax.io/news/forge-scalable-agent-rl-framework-and-algorithm"
+        "https://arxiv.org/abs/2607.05147"
       ]
     },
     {
       "id": "evaluation",
       "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=54",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=55",
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=56",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=57",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=76",
+        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=1",
         "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=77",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=78",
         "https://artificialanalysis.ai/evaluations/frontiercode-2-0",
-        "https://arena.ai/leaderboard/agent"
-      ]
-    },
-    {
-      "id": "serving-evidence",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=1",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=14",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=20",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=46",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=47",
-        "https://www.minimax.io/blog/m4",
+        "https://arena.ai/leaderboard/agent",
         "https://github.com/SemiAnalysisAI/InferenceX"
-      ]
-    },
-    {
-      "id": "cases",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=58",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=57",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=60",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=61",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=62",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=63",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=64",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=65",
-        "https://www.minimax.io/blog/m4"
-      ]
-    },
-    {
-      "id": "provenance",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=6",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=7",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=9",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=11",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=15",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=17",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=36",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=40",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=43",
-        "https://arxiv.org/abs/2606.13392",
-        "https://arxiv.org/abs/2608.30320",
-        "https://arxiv.org/abs/2606.19348",
-        "https://arxiv.org/abs/2609.19969",
-        "https://www.minimax.io/news/forge-scalable-agent-rl-framework-and-algorithm",
-        "https://arxiv.org/abs/2606.30406"
-      ]
-    },
-    {
-      "id": "code-audit",
-      "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=1",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=3",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=5",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=27",
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=65",
-        "https://www.minimax.io/blog/m4",
-        "https://github.com/MiniMax-AI/MiniMax-M4/tree/8ec83a291b93a335f62850d78fb46895af75c4b7",
-        "https://github.com/MiniMax-AI/MSA/blob/80434d7f67877c6570ca19cac444b84bc9855dac/README.md#L91-L124",
-        "https://github.com/MiniMax-AI/MSA/blob/80434d7f67877c6570ca19cac444b84bc9855dac/python/fmha_sm100/sparse_fmha_adapter.py#L226-L270"
       ]
     },
     {
       "id": "references",
       "links": [
-        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf",
-        "https://github.com/MiniMax-AI/MiniMax-M4/tree/8ec83a291b93a335f62850d78fb46895af75c4b7",
-        "https://www.minimax.io/blog/m4",
+        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=1",
+        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=78",
+        "https://github.com/SemiAnalysisAI/InferenceX",
+        "https://artificialanalysis.ai/evaluations/frontiercode-2-0",
+        "https://arena.ai/leaderboard/agent",
+        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf#page=6",
         "https://arxiv.org/abs/2606.13392",
         "https://github.com/MiniMax-AI/MSA/blob/80434d7f67877c6570ca19cac444b84bc9855dac/README.md#L91-L124",
         "https://github.com/MiniMax-AI/MSA/blob/80434d7f67877c6570ca19cac444b84bc9855dac/python/fmha_sm100/sparse_fmha_adapter.py#L226-L270",
+        "https://raw.githubusercontent.com/MiniMax-AI/MiniMax-M4/8ec83a291b93a335f62850d78fb46895af75c4b7/docs/MiniMax_M4_Technical_Report.pdf",
+        "https://github.com/MiniMax-AI/MiniMax-M4/tree/8ec83a291b93a335f62850d78fb46895af75c4b7",
+        "https://www.minimax.io/blog/m4",
         "https://arxiv.org/abs/1911.02150",
         "https://arxiv.org/abs/2104.09864",
         "https://arxiv.org/abs/2606.19348",
@@ -561,28 +378,16 @@
         "https://github.com/harbor-framework/harbor",
         "https://arxiv.org/abs/2402.03300",
         "https://arxiv.org/abs/2606.30406",
-        "https://arxiv.org/abs/2306.13649",
-        "https://artificialanalysis.ai/evaluations/frontiercode-2-0",
-        "https://arena.ai/leaderboard/agent",
-        "https://github.com/SemiAnalysisAI/InferenceX"
+        "https://arxiv.org/abs/2306.13649"
       ]
     }
   ],
   "assets": [
-    "figure-2.png",
     "figure-3.png",
-    "figure-4.png",
-    "figure-6.png",
-    "figure-7.png",
-    "figure-9.png",
     "figure-11.png",
-    "figure-13.png",
-    "figure-16.png",
     "figure-19.png",
     "figure-21.png",
-    "figure-25.png",
-    "figure-27.png",
-    "figure-29.png",
+    "figure-28.png",
     "minimax-logo.png"
   ]
 }
